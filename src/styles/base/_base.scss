@@ -1,0 +1,121 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* 2. Prevent font scaling on orientation change & remove tap highlights */
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+/* 3. Smooth rendering & consistent line height */
+body {
+  min-height: 100vh;
+  line-height: 1.5;
+  text-rendering: optimizeSpeed;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  font-family: $font-family-base;
+  font-size: 1.05rem; // Archivo Narrow looks best slightly larger
+  letter-spacing: 0.01em;
+
+  // Site Background & Default Colors
+  color: $white;
+  background-color: $black;
+}
+
+/* 4. Responsive media elements */
+img,
+picture,
+video,
+canvas,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+/* 5. Inherit fonts for form controls */
+input,
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+/* 6. Remove list styles on lists where role="list" or plain lists */
+ul,
+ol {
+  list-style: none;
+}
+
+/* 7. Remove built-in outline styles when focusing via mouse, keep keyboard focus */
+:focus-visible {
+  outline: 2px solid $primary;
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3,
+.font-heading,
+.score-display {
+  font-family: $font-family-heading;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.font-anton {
+  font-family: $font-anton;
+}
+
+.font-archivo {
+  font-family: $font-archivo;
+}
+
+h1,
+.h1 {
+  font-size: 80px;
+}
+
+h2,
+.h2 {
+  font-size: 60px;
+}
+
+h3,
+.h3 {
+  font-size: 45px;
+}
+
+h4,
+.h4 {
+  font-size: 30px;
+}
+
+h5,
+.h5 {
+  font-size: 20px;
+}
+
+h6,
+.h6 {
+  font-size: 15px;
+}

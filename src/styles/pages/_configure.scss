@@ -1,0 +1,53 @@
+.configure {
+  .configure-text {
+    margin: 3rem 0;
+
+    h3 {
+      color: $green;
+    }
+  }
+
+  .configure-content {
+    display: flex;
+    width: 100%;
+    gap: 2rem;
+    justify-content: space-between;
+
+    .configure-section-title {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 2rem;
+
+      svg {
+        color: $green;
+        font-size: 20px;
+      }
+    }
+
+    .configure-categories-wrapper {
+      display: flex;
+      width: 100%;
+      flex-wrap: wrap;
+      gap: 1rem;
+
+      margin-bottom: 3rem;
+    }
+    .configure-quantity-wrapper {
+      display: flex;
+      width: 100%;
+      // justify-content: space-between;
+      // flex-wrap: wrap;
+      // gap: 1rem;
+
+      margin-bottom: 3rem;
+    }
+
+    .configure-summary-card {
+      padding: 2rem;
+      background-color: $black2;
+      border-radius: $border-radius;
+      box-shadow: $shadow-card;
+    }
+  }
+}

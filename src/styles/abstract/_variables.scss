@@ -1,0 +1,50 @@
+// 1. Color Palette Overrides
+$black: #0a0c10;
+$black2: #111317;
+$black3: #282a2b;
+$black4: #2f3132;
+
+$green: #10b981;
+$orange: #f59e0b;
+$white: #ffffff;
+
+$success: #10b981; // Correct answer
+$danger: #ef4444; // Incorrect answer
+$warning: #f59e0b;
+$body-bg: #f8fafc;
+$body-color: #1e293b;
+
+$font-family-base:
+  "Archivo Narrow",
+  system-ui,
+  -apple-system,
+  sans-serif;
+$font-family-heading: "Anton", sans-serif;
+
+// 2. Custom SCSS Variables
+$font-display: "Anton", sans-serif;
+
+$border-radius: 20px;
+$shadow-card:
+  rgba(17, 17, 26, 0.05) 0px 1px 0px,
+  rgba(17, 17, 26, 0.1) 0px 0px 8px;
+
+.green {
+  color: $green;
+}
+.orange {
+  color: $orange;
+}
+
+.underline {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -10px;
+    width: 100%;
+    height: 1px;
+    background-color: $black3;
+  }
+}

@@ -1,0 +1,55 @@
+.Home {
+  // height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  .home-text {
+    text-align: center;
+    margin-top: 5rem;
+    margin-bottom: 5rem;
+
+    h1 {
+      margin-bottom: 1.3rem;
+    }
+  }
+
+  .home-cards {
+    display: flex;
+    gap: 5rem;
+
+    .home-card {
+      box-shadow: $shadow-card;
+      border-radius: $border-radius;
+      padding: 4rem;
+      background-color: $black2;
+
+      .home-card-icon {
+        width: fit-content;
+        padding: 1.7rem;
+        margin-bottom: 2rem;
+        border-radius: 20px;
+        svg {
+          font-size: 30px;
+          color: $black;
+        }
+
+        &.local {
+          background-color: #d5e3fd;
+        }
+
+        &.online {
+          background-color: #97f3b5;
+        }
+      }
+
+      h2 {
+        margin: 1rem 0;
+      }
+
+      p {
+        margin: 1rem 0;
+      }
+    }
+  }
+}

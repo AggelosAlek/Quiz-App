@@ -1,0 +1,17 @@
+@import "bootstrap/scss/bootstrap";
+
+@import "abstract/variables";
+@import "abstract/mixins";
+
+@import "base/fonts";
+@import "base/base";
+
+// @import "components/quiz-card";
+@import "components/header";
+@import "components/buttons";
+@import "components/configureCard";
+@import "components/configureCounter";
+
+@import "pages/home";
+@import "pages/configure";
+// @import "pages/results";

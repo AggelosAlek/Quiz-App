@@ -1,0 +1,18 @@
+.arrow-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 0;
+  border: none;
+  background-color: transparent;
+  transition: transform 0.2s ease;
+  color: $white;
+
+  &:hover {
+    svg {
+      transform: translateX(20px);
+      transition: transform 0.2s ease;
+    }
+  }
+}

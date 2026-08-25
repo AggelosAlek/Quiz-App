@@ -1,0 +1,23 @@
+.configure-categories-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+
+  padding: 3rem;
+  background-color: $black2;
+  border-radius: $border-radius;
+  box-shadow: $shadow-card;
+
+  svg {
+    font-size: 2em;
+  }
+
+  &:hover,
+  &.active {
+    color: $green;
+    outline: 1px solid $green;
+    cursor: pointer;
+  }
+}

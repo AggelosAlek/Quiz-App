@@ -1,0 +1,30 @@
+header {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  padding: 1.5rem 0rem;
+
+  background-color: $black2;
+  box-shadow: rgba(33, 35, 38, 0.1) 0px 10px 10px -10px;
+  color: $green;
+
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    .logo {
+      font-size: 2em;
+      font-family: $font-family-heading;
+    }
+
+    .header-icons {
+      display: flex;
+      gap: 2rem;
+
+      .header-icon {
+        font-size: 1.5em;
+      }
+    }
+  }
+}
