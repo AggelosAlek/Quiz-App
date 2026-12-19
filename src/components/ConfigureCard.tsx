@@ -1,20 +1,69 @@
-import { useState } from "react";
-import { IoEarth } from "react-icons/io5";
+import { useAppDispatch, useAppSelector } from "../hooks";
+import { quizActions } from "../store/quiz";
+import { CategoryIcon } from "./CategoryIcon";
+import { motion, type Variants } from "motion/react";
 
-function ConfigureCard() {
-  const [isActive, setIsActive] = useState(false);
+const cardVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.5,
+    y: 20,
+  },
+  show: {
+    opacity: 1,
+    scale: 1,
+    y: 0,
+    transition: {
+      type: "spring",
+      stiffness: 350,
+      damping: 22,
+    },
+  },
+};
+
+interface ConfigureCardProps {
+  name: string;
+  icon: string;
+  id: number;
+}
+
+function ConfigureCard({ name, icon, id }: ConfigureCardProps) {
+  const selectedCategories = useAppSelector(
+    (state) => state.quiz.selectedCategories,
+  );
+  const isActive = selectedCategories.some((category) => category.id === id);
+  const dispatch = useAppDispatch();
 
   const handleSelect = () => {
-    setIsActive((prev) => !prev);
+    dispatch(quizActions.toggleCategory(id));
   };
 
-  const css = `configure-categories-card ${isActive ? "active" : ""}`;
-
   return (
-    <div className={css} onClick={handleSelect}>
-      <IoEarth />
-      <h5>GEOGRAPHY</h5>
-    </div>
+    <motion.div
+      layout
+      variants={cardVariants}
+      whileHover={{
+        scale: 1.05,
+        y: -4,
+        transition: { duration: 0.15 },
+      }}
+      whileTap={{ scale: 0.95 }}
+      style={{
+        outlineColor: isActive ? "#10b981" : "transparent",
+        color: isActive ? "#10b981" : "#ffffff",
+      }}
+      className={`configure-categories-card ${isActive ? "active" : ""}`}
+      onClick={handleSelect}
+    >
+      <motion.div
+        animate={{ scale: isActive ? 1.2 : 1 }}
+        transition={{ type: "spring", stiffness: 500, damping: 15 }}
+      >
+        <CategoryIcon iconName={icon} />
+      </motion.div>
+
+      <h5 className="configure-card-text">{name}</h5>
+    </motion.div>
   );
 }
 

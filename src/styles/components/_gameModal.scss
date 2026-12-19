@@ -1,0 +1,63 @@
+.question-modal {
+  background-color: $black2;
+  border: 1px solid $black3;
+  border-radius: $border-radius;
+  box-shadow: $shadow-card;
+
+  .modal-header,
+  .modal-footer {
+    border-color: $black3;
+  }
+
+  .modal-header {
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .question-modal-multiplier {
+    font-family: $font-display;
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  .question-modal-text {
+    font-size: 1.5rem;
+    line-height: 1.3;
+    margin-bottom: 1.5rem;
+  }
+
+  .question-modal-image {
+    display: block;
+    max-width: 100%;
+    max-height: 220px;
+    margin: 0 auto 1.5rem;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+
+  .question-modal-options {
+    margin-bottom: 0;
+  }
+
+  .question-modal-option {
+    padding: 0.75rem 1rem;
+    color: $white;
+    background-color: $black3;
+    border: 2px solid transparent;
+    border-radius: 12px;
+
+    &.correct {
+      color: $green;
+      border-color: $green;
+    }
+  }
+
+  .question-modal-answer {
+    padding: 0.75rem 1rem;
+    font-family: $font-display;
+    font-size: 1.75rem;
+    background-color: $black3;
+    border-left: 4px solid $green;
+    border-radius: 12px;
+  }
+}

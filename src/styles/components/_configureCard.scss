@@ -1,23 +1,42 @@
 .configure-categories-card {
+  width: 200px;
+  height: 200px;
+  text-align: center;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   gap: 1rem;
 
-  padding: 3rem;
+  // padding: 3rem;
   background-color: $black2;
   border-radius: $border-radius;
   box-shadow: $shadow-card;
+  outline: 2px solid $black2;
+
+  position: relative;
+  // transition: 0.2s ease;
 
   svg {
     font-size: 2em;
+    // position: absolute;
+    // top: 30%;
+    // left: 50%;
+    // transform: translate(-50%, -50%);
+  }
+
+  .configure-card-text {
+    // position: absolute;
+    // top: 65%;
+    // left: 50%;
+    // transform: translate(-50%, -50%);
   }
 
   &:hover,
   &.active {
-    color: $green;
-    outline: 1px solid $green;
+    // color: $green;
+    // outline: 2px solid $green;
     cursor: pointer;
+    // transition: 0.2s ease;
   }
 }

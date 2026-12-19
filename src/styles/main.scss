@@ -11,7 +11,15 @@
 @import "components/buttons";
 @import "components/configureCard";
 @import "components/configureCounter";
+@import "components/categoryItem";
+@import "components/summaryDropdown";
+@import "components/gameModal";
+@import "components/resumeModal";
+@import "components/winnerModal";
+@import "components/helpers";
+@import "components/curtain";
 
 @import "pages/home";
 @import "pages/configure";
+@import "pages/battle";
 // @import "pages/results";

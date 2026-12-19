@@ -1,0 +1,49 @@
+.winner-modal {
+  background-color: $black2;
+  border: 1px solid $black3;
+  border-radius: $border-radius;
+  box-shadow: $shadow-card;
+  text-align: center;
+
+  .modal-body {
+    padding: 2rem;
+  }
+
+  .winner-modal-label {
+    margin-bottom: 0.5rem;
+    font-size: 1.25rem;
+  }
+
+  .winner-modal-title {
+    overflow-wrap: anywhere; // long names must not break the layout
+  }
+
+  .winner-modal-scores {
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    gap: 1rem;
+    margin: 1.5rem 0;
+    padding: 1rem;
+    background-color: $black3;
+    border-radius: 12px;
+  }
+
+  .winner-modal-player {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .winner-modal-name {
+    overflow-wrap: anywhere;
+  }
+
+  .winner-modal-score,
+  .winner-modal-separator {
+    font-family: $font-display;
+    font-size: 2.5rem;
+    line-height: 1.2;
+  }
+}

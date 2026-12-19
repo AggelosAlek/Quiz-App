@@ -1,0 +1,251 @@
+// src/store/quiz.ts
+import {
+  createAsyncThunk,
+  createSlice,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
+import { loadGameProgress, loadSetupConfig } from "./sessionStorage";
+import type {
+  Category,
+  Player,
+  Question,
+  SelectedCategory,
+} from "../types/types";
+import { fetchCategories } from "../services/categoriesApi";
+import { fetchQuestionsForSetup } from "../services/questionsApi";
+
+export interface QuizState {
+  categories: Category[]; // Categories loaded from Firebase
+  selectedCategories: SelectedCategory[];
+  loading: boolean;
+  error: string | null;
+  questions: Question[]; // the questions for the current match
+  answeredQuestionIds: string[];
+  questionsLoading: boolean;
+  questionsError: string | null;
+  currentPlayer: "player1" | "player2";
+  players: {
+    player1: Player;
+    player2: Player;
+  };
+}
+
+const persistedCategories = loadSetupConfig();
+const gameProgress = loadGameProgress();
+
+const defaultPlayers: QuizState["players"] = {
+  player1: {
+    name: "Player 1",
+    score: 0,
+    helpers: {
+      doublePoints: true,
+      fiftyFifty: "disabled",
+    },
+  },
+  player2: {
+    name: "Player 2",
+    score: 0,
+    helpers: {
+      doublePoints: true,
+      fiftyFifty: "disabled",
+    },
+  },
+};
+
+const initialQuizState: QuizState = {
+  categories: [],
+  selectedCategories:
+    persistedCategories || gameProgress?.selectedCategories || [],
+  loading: false,
+  error: null,
+  questions: gameProgress?.questions || [],
+  answeredQuestionIds: gameProgress?.answeredQuestionIds || [],
+  questionsLoading: false,
+  questionsError: null,
+  currentPlayer: gameProgress?.currentPlayer || "player1",
+  players: gameProgress?.players ?? defaultPlayers,
+};
+
+export const loadCategories = createAsyncThunk(
+  "quiz/loadCategories",
+  async () => {
+    const data = await fetchCategories();
+    return data;
+  },
+);
+
+export const loadQuestions = createAsyncThunk(
+  "quiz/loadQuestions",
+  (_: void, { getState }) => {
+    const { selectedCategories } = (getState() as { quiz: QuizState }).quiz;
+    return fetchQuestionsForSetup(selectedCategories);
+  },
+);
+
+function resetGameState(state: QuizState) {
+  state.currentPlayer = "player1";
+  state.answeredQuestionIds = [];
+  state.players.player1.score = 0;
+  state.players.player2.score = 0;
+}
+
+const QuizSlice = createSlice({
+  name: "quiz",
+  initialState: initialQuizState,
+  reducers: {
+    resetQuiz: (state) => {
+      resetGameState(state);
+      state.questions = [];
+    },
+
+    toggleCategory: (state, action: PayloadAction<number>) => {
+      const id = action.payload;
+      const index = state.selectedCategories.findIndex((c) => c.id === id);
+
+      if (index !== -1) {
+        state.selectedCategories.splice(index, 1); // Remove
+      } else {
+        // Find category from Firestore-loaded categories list
+        const cat = state.categories.find((c) => c.id === id);
+
+        if (cat) {
+          state.selectedCategories.push({
+            id: cat.id,
+            name: cat.name,
+            icon: cat.icon,
+            multipliers: { ...cat.multipliers },
+          });
+        }
+      }
+    },
+
+    updateCategoryMultipliers: (
+      state,
+      action: PayloadAction<{
+        id: number;
+        multipliers: Record<number, number>;
+      }>,
+    ) => {
+      const { id, multipliers } = action.payload;
+      const target = state.selectedCategories.find((c) => c.id === id);
+      if (target) {
+        target.multipliers = multipliers;
+      }
+    },
+
+    changeTurn: (state) => {
+      if (state.currentPlayer === "player1") {
+        state.currentPlayer = "player2";
+      } else {
+        state.currentPlayer = "player1";
+      }
+    },
+
+    updateScore: (
+      state,
+      action: PayloadAction<{
+        player: "player1" | "player2";
+        points: number;
+      }>,
+    ) => {
+      const { player, points } = action.payload;
+      state.players[player].score += points;
+    },
+
+    updatePlayersNames: (
+      state,
+      action: PayloadAction<{
+        name1: string;
+        name2: string;
+      }>,
+    ) => {
+      const { name1, name2 } = action.payload;
+      state.players.player1.name = name1;
+      state.players.player2.name = name2;
+    },
+
+    updatePlayersHelpers: (
+      state,
+      action: PayloadAction<{
+        helpers: Player["helpers"];
+      }>,
+    ) => {
+      const { helpers } = action.payload;
+      state.players.player1.helpers = helpers;
+      state.players.player2.helpers = helpers;
+    },
+
+    spendHelper: (
+      state,
+      action: PayloadAction<{
+        helper: "doublePoints" | "fiftyFifty";
+        player: "player1" | "player2";
+      }>,
+    ) => {
+      const { helper, player } = action.payload;
+      state.players[player].helpers[helper] = false;
+    },
+
+    updateAnsweredQuestions: (
+      state,
+      action: PayloadAction<{
+        id: string;
+      }>,
+    ) => {
+      const { id } = action.payload;
+
+      state.answeredQuestionIds.push(id);
+    },
+  },
+  extraReducers: (builder) => {
+    builder
+      .addCase(loadCategories.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(loadCategories.fulfilled, (state, action) => {
+        state.loading = false;
+        state.categories = action.payload;
+      })
+      .addCase(loadCategories.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.error.message || "Failed to fetch categories";
+      })
+      .addCase(loadQuestions.pending, (state) => {
+        state.questionsLoading = true;
+        state.questionsError = null;
+      })
+      .addCase(loadQuestions.fulfilled, (state, action) => {
+        state.questionsLoading = false;
+        state.questions = action.payload;
+        resetGameState(state);
+      })
+      .addCase(loadQuestions.rejected, (state, action) => {
+        state.questionsLoading = false;
+        state.questionsError =
+          action.error.message || "Failed to fetch questions";
+      });
+  },
+});
+
+// Export the correct actions
+export const quizActions = QuizSlice.actions;
+
+export const selectGameInProgress = (state: { quiz: QuizState }) =>
+  state.quiz.questions.length > 0 &&
+  state.quiz.answeredQuestionIds.length < state.quiz.questions.length;
+
+export const selectGameOver = (state: { quiz: QuizState }) =>
+  state.quiz.questions.length > 0 &&
+  state.quiz.answeredQuestionIds.length === state.quiz.questions.length;
+
+export const selectWinner = (state: { quiz: QuizState }) => {
+  const players = state.quiz.players;
+  if (players.player1.score > players.player2.score) {
+    return "player1";
+  } else if (players.player1.score < players.player2.score) {
+    return "player2";
+  } else return "draw";
+};
+
+export default QuizSlice.reducer;

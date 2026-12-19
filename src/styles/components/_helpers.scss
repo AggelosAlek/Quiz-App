@@ -1,0 +1,135 @@
+// Configure page
+.helper-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 420px;
+  padding: 1.25rem 1.5rem;
+  color: $white;
+  text-align: left;
+  background-color: $black2;
+  border: 2px solid transparent;
+  border-radius: $border-radius;
+  box-shadow: $shadow-card;
+  transition: 0.2s;
+
+  &:hover {
+    background-color: $black3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $green;
+    outline-offset: 2px;
+  }
+
+  .helper-card-icon {
+    display: flex;
+    font-size: 2rem;
+  }
+
+  .helper-card-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .helper-card-title {
+    font-family: $font-display;
+    font-size: 1.25rem;
+  }
+
+  .helper-card-switch {
+    position: relative;
+    flex-shrink: 0;
+    width: 44px;
+    height: 24px;
+    background-color: $black4;
+    border-radius: 50px;
+    transition: 0.2s;
+
+    &::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      background-color: $white;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+  }
+
+  &.active {
+    border-color: $green;
+
+    .helper-card-icon {
+      color: $green;
+    }
+
+    .helper-card-switch {
+      background-color: $green;
+
+      &::after {
+        transform: translateX(20px);
+      }
+    }
+  }
+}
+
+// Configure page, match summary (display only)
+.summary-helper {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+  padding: 0.75rem 1rem;
+  color: $orange;
+  border: 1px solid $orange;
+  border-radius: 12px;
+
+  svg {
+    flex-shrink: 0;
+    font-size: 1.5rem;
+  }
+
+  .summary-helper-note {
+    margin-left: auto;
+    color: $white;
+    font-size: 0.875rem;
+  }
+}
+
+// Battle page. Nested in .battle to override its general button styles.
+.battle .helper-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: auto;
+  padding: 0.35rem 1rem;
+  color: $orange;
+  font-size: 1rem;
+  background-color: transparent;
+  border: 1px solid $orange;
+
+  svg {
+    font-size: 1.25rem;
+  }
+
+  &:hover:not(:disabled) {
+    background-color: $black3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $white;
+    outline-offset: 2px;
+  }
+
+  &.active,
+  &.active:hover:not(:disabled) {
+    color: $black;
+    background-color: $orange;
+  }
+}

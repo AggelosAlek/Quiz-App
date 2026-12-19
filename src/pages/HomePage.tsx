@@ -2,7 +2,7 @@ import ArrowButton from "../components/buttons/ArrowButton";
 import { IoGameControllerOutline } from "react-icons/io5";
 import { AiOutlineGlobal } from "react-icons/ai";
 
-function Home() {
+function HomePage() {
   return (
     <section className="Home container">
       <div className="home-text">
@@ -23,7 +23,7 @@ function Home() {
               Play against friends on this device. Fast, intense, head-to-head
               action.
             </p>
-            <ArrowButton text="ENTER ARENA" />
+            <ArrowButton text="ENTER ARENA" link="/configure" />
           </div>
         </div>
         <div className="home-card">
@@ -36,7 +36,7 @@ function Home() {
               Compete with players worldwide. Climb the ranks and establish
               dominance.
             </p>
-            <ArrowButton text="JOIN QUEUE" />
+            <ArrowButton text="JOIN QUEUE" link={""} />
           </div>
         </div>
       </div>
@@ -44,4 +44,4 @@ function Home() {
   );
 }
 
-export default Home;
+export default HomePage;

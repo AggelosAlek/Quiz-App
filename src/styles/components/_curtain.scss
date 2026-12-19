@@ -1,0 +1,46 @@
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 2000; // above Bootstrap modals (1055)
+  overflow: hidden;
+  pointer-events: none; // never block clicks while open
+
+  &.curtain-closed {
+    pointer-events: all; // block clicks while covering the screen
+  }
+}
+
+.curtain-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%; // slight overlap so no gap shows in the middle
+  background: repeating-linear-gradient(
+    90deg,
+    $black2 0,
+    $black2 40px,
+    $black3 40px,
+    $black3 80px
+  );
+}
+
+.curtain-left {
+  left: -4px;
+  border-right: 4px solid $green;
+}
+
+.curtain-right {
+  right: -4px;
+  border-left: 4px solid $green;
+}
+
+.curtain-loader {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: $font-display;
+  color: $white;
+}

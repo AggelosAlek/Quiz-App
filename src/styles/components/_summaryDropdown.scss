@@ -1,0 +1,54 @@
+// $black: #0a0c10;
+// $black2: #111317;
+// $black3: #282a2b;
+// $black4: #2f3132;
+
+// $green: #10b981;
+// $orange: #f59e0b;
+// $white: #ffffff;
+
+.custom-accordion {
+  // Override Bootstrap's internal accordion CSS variables
+  --bs-accordion-bg: #111317;
+  --bs-accordion-color: #10b981;
+  --bs-accordion-border-color: #111317;
+  --bs-accordion-btn-bg: #282a2b;
+  --bs-accordion-btn-color: #10b981;
+  --bs-accordion-btn-focus-border-color: #10b981;
+  --bs-accordion-btn-focus-box-shadow: none;
+  --bs-accordion-active-bg: #282a2b;
+  --bs-accordion-active-color: #10b981;
+
+  --accordion-icon-color: #10b981;
+  --accordion-icon-active-color: #10b981;
+
+  .accordion-button {
+    background-color: $black3;
+    color: $white;
+
+    &:not(.collapsed) {
+      background-color: $black3;
+      color: $green;
+    }
+  }
+
+  .accordion-button::after {
+    filter: brightness(0) invert(1);
+  }
+
+  margin: 1rem 0;
+  //   .accordion-item {
+  //     background-color: $black2;
+  //   }
+  .accordion-header {
+    button {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  }
+  .accordion-body {
+    background-color: $black3;
+  }
+}

@@ -35,6 +35,9 @@ $shadow-card:
 .orange {
   color: $orange;
 }
+.white {
+  color: $white;
+}
 
 .underline {
   position: relative;
@@ -47,4 +50,12 @@ $shadow-card:
     height: 1px;
     background-color: $black3;
   }
+}
+
+.spinner {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  top: 50%;
+  left: 50%;
+  color: $green;
 }

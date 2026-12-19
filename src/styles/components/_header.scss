@@ -6,7 +6,7 @@ header {
 
   background-color: $black2;
   box-shadow: rgba(33, 35, 38, 0.1) 0px 10px 10px -10px;
-  color: $green;
+  // color: $green;
 
   .header {
     display: flex;
@@ -18,9 +18,17 @@ header {
       font-family: $font-family-heading;
     }
 
+    .score {
+      background-color: $black3;
+      padding: 0.5rem 1.5rem;
+      border-radius: 10px;
+      box-shadow: $shadow-card;
+    }
+
     .header-icons {
       display: flex;
       gap: 2rem;
+      color: $green;
 
       .header-icon {
         font-size: 1.5em;

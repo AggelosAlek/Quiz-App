@@ -1,17 +1,42 @@
-import { useState } from "react";
-import Home from "./pages/Home";
-import Header from "./components/Header";
-import Configure from "./pages/Configure";
+import HomePage from "./pages/HomePage";
+import ConfigurePage from "./pages/ConfigurePage";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
+import Root from "./pages/Root";
+import BattlePage from "./pages/BattlePage";
+import AdminPage from "./pages/AdminPage";
+import { useEffect } from "react";
+import { loadCategories } from "./store/quiz";
+import { useAppDispatch } from "./hooks";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <Root />,
+    // errorElement: <Error />,
+    children: [
+      { path: "/", element: <HomePage /> },
+      { path: "/configure", element: <ConfigurePage /> },
+      { path: "/battle", element: <BattlePage /> },
+      { path: "/admin", element: <AdminPage /> },
+    ],
+  },
+]);
 
 function App() {
+  const dispatch = useAppDispatch();
+  useEffect(() => {
+    dispatch(loadCategories());
+  }, [dispatch]);
+
   return (
-    <>
-      <Header />
-      <main>
-        {/* <Home /> */}
-        <Configure />
-      </main>
-    </>
+    // <>
+    //   <Header />
+    //   <main>
+    //     <Home />
+    //     <Configure />
+    //   </main>
+    // </>
+    <RouterProvider router={router} />
   );
 }
 

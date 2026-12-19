@@ -1,7 +1,26 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import type { MultiplierCounts } from "../types/types";
 
-function ConfigureCounter() {
-  const [counter, setCounter] = useState(0);
+interface ConfigureCounterProps {
+  multiplier: MultiplierCounts;
+  setMultiplier: (prev: any) => void;
+  totalPoints: number;
+}
+
+function ConfigureCounter({
+  multiplier,
+  setMultiplier,
+  totalPoints,
+}: ConfigureCounterProps) {
+  const [counter, setCounter] = useState<number>(multiplier[1]);
+
+  useEffect(() => {
+    setMultiplier((prev: any) => {
+      const key = multiplier[0];
+
+      return { ...prev, [key]: counter };
+    });
+  }, [counter]);
 
   const decrement = () => {
     setCounter((prevCounter) =>
@@ -10,27 +29,26 @@ function ConfigureCounter() {
   };
   const increment = () => {
     setCounter((prevCounter) =>
-      prevCounter < 3 ? prevCounter + 1 : prevCounter,
+      prevCounter < 3 && totalPoints < 3 ? prevCounter + 1 : prevCounter,
     );
   };
+  // [1,2,3]
 
   return (
-    <div className="col-4">
-      <div className="configure-counter-card ">
-        <div className="configure-counter-card-title">1X QUESTIONS</div>
-        <div className="configure-counter-card-display">
-          <button className="counter-button green" onClick={decrement}>
-            -
-          </button>
-          <div className="counter">{counter}</div>
-          <button className="counter-button green" onClick={increment}>
-            +
-          </button>
-        </div>
-        {counter === 3 && (
-          <div className="configure-limit-warning green">LIMIT REACHED</div>
-        )}
+    <div className="configure-counter-card">
+      <div className="configure-counter-card-title white">{multiplier[0]}X</div>
+      <div className="configure-counter-card-display">
+        <button className="counter-button green" onClick={decrement}>
+          -
+        </button>
+        <div className="counter white">{counter}</div>
+        <button className="counter-button green" onClick={increment}>
+          +
+        </button>
       </div>
+      {/* {counter === 3 && (
+          <div className="configure-limit-warning green">LIMIT REACHED</div>
+        )} */}
     </div>
   );
 }

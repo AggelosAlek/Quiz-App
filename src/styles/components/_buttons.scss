@@ -16,3 +16,51 @@
     }
   }
 }
+
+.dropdown-btn {
+  border: 2px solid $green;
+  padding: 0px 20px;
+  color: $green;
+  background-color: transparent;
+  border-radius: 50px;
+  margin-top: 1rem;
+  transition: 0.2s ease;
+
+  &:hover {
+    background-color: $green;
+    color: $white;
+
+    transition: 0.2s ease;
+    border: 2px solid $green;
+  }
+
+  &-green {
+    @extend .dropdown-btn;
+    background-color: $green;
+    color: $white;
+    border: 2px solid $green;
+
+    &:hover {
+      background-color: transparent;
+      color: $green;
+      transition: 0.2s ease;
+      border: 2px solid $green;
+    }
+  }
+}
+
+.rounded-btn {
+  background-color: $green;
+  border: 2px solid $green;
+  border-radius: 50px;
+  padding: 0.5rem 2rem;
+  width: 50%;
+  transition: 0.2s;
+  color: $white;
+  &:hover {
+    background-color: transparent;
+    color: $green;
+    cursor: pointer;
+    transition: 0.2s;
+  }
+}

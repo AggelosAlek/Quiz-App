@@ -1,23 +1,28 @@
 .configure-counter-card {
-  background-color: $black2;
-  padding: 2rem;
-  border-radius: $border-radius;
-  box-shadow: $shadow-card;
-  margin-right: 1.5rem;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  // padding: 2rem;
+
+  // margin-right: 1.5rem;
 
   .configure-counter-card-display {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0.5rem;
+    // padding: 0 1rem;
     margin: 0.5rem 0;
-    background-color: $black3;
-    border-radius: 10px;
+    background-color: $black4;
+
+    box-shadow: $shadow-card;
+    border-radius: 5px;
+    width: 100%;
 
     .counter-button {
-      background-color: $black4;
+      background-color: transparent;
       border: none;
-      padding: 1rem;
+      padding: 0 1rem;
       border-radius: 5px;
     }
 
