@@ -90,6 +90,10 @@ function BattlePage() {
     );
   });
 
+  const activeCategory = selectedCategories.find(
+    (category) => category.id === activeQuestion?.categoryId,
+  );
+
   const findWinner = () => {
     if (gameWinner === "draw") {
       return null;
@@ -107,6 +111,7 @@ function BattlePage() {
       <QuestionModal
         show={show}
         question={activeQuestion}
+        categoryName={activeCategory?.name}
         onResult={handleResult}
       />
       <WinnerModal

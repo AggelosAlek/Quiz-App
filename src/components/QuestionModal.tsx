@@ -1,5 +1,4 @@
 import { useState } from "react";
-import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import type { Question } from "../types/types";
 
@@ -7,81 +6,8 @@ interface QuestionModalProps {
   show: boolean;
   question: Question | null;
   categoryName?: string;
-  onResult: (correct: boolean) => void; // players decide, the parent updates the score
-}
-
-interface QuestionBodyProps {
-  question: Question;
-  categoryName?: string;
   onResult: (correct: boolean) => void;
-}
-
-// Separate inner component so "revealed" resets for every new question
-// (it is mounted with key={question.id}).
-function QuestionBody({ question, categoryName, onResult }: QuestionBodyProps) {
-  const [revealed, setRevealed] = useState(false);
-
-  return (
-    <>
-      <Modal.Header>
-        <Modal.Title as="h3">{categoryName ?? "Question"}</Modal.Title>
-        <span className="question-modal-multiplier green">
-          {question.multiplier}x
-        </span>
-      </Modal.Header>
-
-      <Modal.Body>
-        <p className="question-modal-text">{question.text}</p>
-
-        {question.imageUrl && (
-          <img
-            src={question.imageUrl}
-            alt="Question"
-            className="question-modal-image"
-          />
-        )}
-
-        {question.options && (
-          <ul className="question-modal-options list-unstyled d-grid gap-2">
-            {question.options.map((option) => (
-              <li
-                key={option}
-                className={`question-modal-option ${
-                  revealed && option === question.answer ? "correct" : ""
-                }`}
-              >
-                {option}
-              </li>
-            ))}
-          </ul>
-        )}
-
-        {/* For multiple choice the correct option is highlighted instead */}
-        {revealed && !question.options && (
-          <div className="question-modal-answer" aria-live="polite">
-            {question.answer}
-          </div>
-        )}
-      </Modal.Body>
-
-      <Modal.Footer>
-        {revealed ? (
-          <>
-            <Button variant="outline-danger" onClick={() => onResult(false)}>
-              Mark wrong
-            </Button>
-            <Button variant="success" onClick={() => onResult(true)}>
-              Mark correct
-            </Button>
-          </>
-        ) : (
-          <Button variant="success" onClick={() => setRevealed(true)}>
-            Show answer
-          </Button>
-        )}
-      </Modal.Footer>
-    </>
-  );
+  onClose?: () => void; // only for the admin preview, players can't close it
 }
 
 function QuestionModal({
@@ -89,24 +15,119 @@ function QuestionModal({
   question,
   categoryName,
   onResult,
+  onClose,
 }: QuestionModalProps) {
+  const [showAnswer, setShowAnswer] = useState(false);
+  const [selectedOption, setSelectedOption] = useState<string | null>(null);
+
+  if (!question) {
+    return null;
+  }
+
+  const handleResult = (correct: boolean) => {
+    // start clean for the next question
+    setShowAnswer(false);
+    setSelectedOption(null);
+    onResult(correct);
+  };
+
+  // only multiple choice questions have options
+  const options = question.options?.map((option) => {
+    const isSelected = option === selectedOption;
+
+    let optionClass = "";
+    if (showAnswer && option === question.answer) {
+      optionClass = "correct";
+    } else if (showAnswer && isSelected) {
+      optionClass = "incorrect";
+    } else if (isSelected) {
+      optionClass = "selected";
+    }
+
+    return (
+      <button
+        key={option}
+        type="button"
+        className={`question-option ${optionClass}`}
+        aria-pressed={isSelected}
+        disabled={showAnswer}
+        onClick={() => setSelectedOption(option)}
+      >
+        {option}
+      </button>
+    );
+  });
+
+  let buttons;
+  if (!showAnswer) {
+    buttons = (
+      <button
+        // with options, the player has to pick one first
+        disabled={options !== undefined && selectedOption === null}
+        onClick={() => setShowAnswer(true)}
+      >
+        {options ? "Confirm" : "Show answer"}
+      </button>
+    );
+  } else if (options) {
+    // the app knows if the selected option is right
+    buttons = (
+      <button onClick={() => handleResult(selectedOption === question.answer)}>
+        Continue
+      </button>
+    );
+  } else {
+    // the players decide if the spoken answer was right
+    buttons = (
+      <>
+        <button className="wrong" onClick={() => handleResult(false)}>
+          Wrong
+        </button>
+        <button onClick={() => handleResult(true)}>Correct</button>
+      </>
+    );
+  }
+
   return (
     <Modal
       show={show}
       centered
-      backdrop="static" // clicking outside must not dismiss a locked question
-      keyboard={false} // same for Escape
-      fullscreen="sm-down"
-      data-bs-theme="dark"
+      size="lg"
+      onHide={onClose}
+      backdrop={onClose ? true : "static"}
+      keyboard={onClose !== undefined}
       contentClassName="question-modal"
+      aria-labelledby="question-modal-text"
     >
-      {question && (
-        <QuestionBody
-          key={question.id}
-          question={question}
-          categoryName={categoryName}
-          onResult={onResult}
+      <div className="question-modal-top">
+        <h5>{categoryName}</h5>
+        <h5 className="green">{question.multiplier}x</h5>
+      </div>
+
+      {question.imageUrl && (
+        <img
+          src={question.imageUrl}
+          alt="Clue for this question"
+          className="question-modal-image"
         />
+      )}
+
+      <p id="question-modal-text" className="question-modal-text">
+        {question.text}
+      </p>
+
+      {options && <div className="question-options">{options}</div>}
+
+      {showAnswer && !options && (
+        <p className="question-modal-answer green">{question.answer}</p>
+      )}
+
+      <div className="question-modal-buttons">{buttons}</div>
+
+      {onClose && (
+        <button className="question-modal-close" onClick={onClose}>
+          Close preview
+        </button>
       )}
     </Modal>
   );

@@ -1,104 +1,155 @@
-import { Button, Form } from "react-bootstrap";
-import CategoryItem from "../components/CategoryItem";
+import { useEffect, useState } from "react";
+import { Alert, Button, Spinner, Toast, ToastContainer } from "react-bootstrap";
+import { CategoryIcon } from "../components/CategoryIcon";
+import QuestionForm from "../components/admin/QuestionForm";
 import { useAppSelector } from "../hooks";
-import { useState } from "react";
-import { createQuestion } from "../services/questionsApi";
+import { fetchQuestionsByCategory } from "../services/questionsApi";
+import type { Question } from "../types/types";
+
+interface QuestionList {
+  categoryId: number; // which category these questions belong to
+  questions: Question[];
+}
 
 function AdminPage() {
-  const [isChecked, setIsChecked] = useState(false);
   const categories = useAppSelector((state) => state.quiz.categories);
+  const categoriesError = useAppSelector((state) => state.quiz.error);
 
-  const categoriesOptions = categories.map((cat) => {
+  const [pickedId, setPickedId] = useState<number | null>(null);
+  const [list, setList] = useState<QuestionList | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [reloadCount, setReloadCount] = useState(0); // +1 loads the list again
+  const [editing, setEditing] = useState<Question | null>(null); // null = adding
+  const [showSaved, setShowSaved] = useState(false);
+
+  // start with the first category until the admin picks one
+  const categoryId = pickedId ?? categories[0]?.id;
+
+  useEffect(() => {
+    if (categoryId === undefined) return;
+    let ignore = false; // true when another category was picked in the meantime
+
+    fetchQuestionsByCategory(categoryId)
+      .then((questions) => {
+        if (ignore) return;
+        setList({ categoryId, questions });
+        setListError(null);
+      })
+      .catch((err) => {
+        if (ignore) return;
+        setListError(
+          err instanceof Error ? err.message : "Couldn't load questions",
+        );
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [categoryId, reloadCount]);
+
+  const handlePickCategory = (id: number) => {
+    setPickedId(id);
+    setEditing(null);
+    setListError(null);
+  };
+
+  const handleSaved = () => {
+    setEditing(null);
+    setShowSaved(true);
+    setReloadCount((prev) => prev + 1);
+  };
+
+  if (categoryId === undefined) {
     return (
-      <option key={cat.id} value={cat.id}>
+      <section className="container my-5 text-center">
+        {categoriesError ? (
+          <Alert variant="danger">{categoriesError}</Alert>
+        ) : (
+          <Spinner animation="border" variant="success" role="status">
+            <span className="visually-hidden">Loading...</span>
+          </Spinner>
+        )}
+      </section>
+    );
+  }
+
+  const sidebarItems = categories.map((cat) => {
+    return (
+      <button
+        key={cat.id}
+        type="button"
+        className={`admin-sidebar-item ${cat.id === categoryId ? "active" : ""}`}
+        aria-pressed={cat.id === categoryId}
+        onClick={() => handlePickCategory(cat.id)}
+      >
+        <CategoryIcon iconName={cat.icon} />
         {cat.name}
-      </option>
+      </button>
     );
   });
 
-  //   const setMultipliers = (e: any) => {
-  //     const selectedId = e.target.value;
+  // don't show the previous category's questions while the new ones load
+  const questions = list?.categoryId === categoryId ? list.questions : null;
 
-  //     const multiplier = categories.find((cat) => cat.id == selectedId);
-
-  //     console.log(multiplier?.multipliers);
-  //   };
-  const handleSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    const data: any = Object.fromEntries(formData.entries());
-    //  data.isMultiple = formData.get("isMultiple") === "on";
-    data.multiplier = Number(data.multiplier);
-    data.categoryId = Number(data.categoryId);
-    console.log(data);
-    createQuestion(data);
-  };
+  const questionItems = questions
+    ?.toSorted((a, b) => a.multiplier - b.multiplier)
+    .map((question) => {
+      return (
+        <div
+          key={question.id}
+          className={`admin-question ${question.id === editing?.id ? "active" : ""}`}
+        >
+          <span className="green">{question.multiplier}x</span>
+          <div className="admin-question-text">
+            <p>{question.text}</p>
+            <p className="green">{question.answer}</p>
+          </div>
+          <Button
+            variant="outline-light"
+            size="sm"
+            onClick={() => setEditing(question)}
+          >
+            Edit
+          </Button>
+        </div>
+      );
+    });
 
   return (
-    <section className="container ">
-      <Form onSubmit={handleSubmit}>
-        <Form.Label>Category</Form.Label>
-        <Form.Select
-          className="mb-3"
-          name="categoryId"
-          aria-label="Default select example"
+    <section className="container admin" data-bs-theme="dark">
+      <aside className="admin-sidebar">
+        <h5>Categories</h5>
+        {sidebarItems}
+      </aside>
+
+      <QuestionForm
+        key={editing?.id ?? "new"}
+        categories={categories}
+        categoryId={categoryId}
+        question={editing}
+        onSaved={handleSaved}
+        onCancel={() => setEditing(null)}
+      />
+
+      <div className="admin-card">
+        <h4>Questions {questions && `(${questions.length})`}</h4>
+        {listError && <Alert variant="danger">{listError}</Alert>}
+        {!questions && !listError && <p>Loading...</p>}
+        {questions?.length === 0 && <p>No questions in this category yet.</p>}
+        <div className="admin-questions">{questionItems}</div>
+      </div>
+
+      <ToastContainer position="bottom-end" className="p-3 position-fixed">
+        <Toast
+          bg="success"
+          show={showSaved}
+          onClose={() => setShowSaved(false)}
+          delay={3000}
+          autohide
         >
-          {categoriesOptions}
-        </Form.Select>
-
-        <Form.Label>Multiplier </Form.Label>
-        <Form.Select
-          className="mb-3"
-          name="multiplier"
-          aria-label="Default select example"
-        >
-          <option value="1">1</option>
-          <option value="2">2</option>
-          <option value="3">3</option>
-        </Form.Select>
-
-        <Form.Group className="mb-3" controlId="question">
-          <Form.Label>Question text</Form.Label>
-          <Form.Control type="text" name="text" placeholder="Enter question" />
-        </Form.Group>
-
-        <Form.Group className="mb-3" controlId="answer">
-          <Form.Label>Answer</Form.Label>
-          <Form.Control type="text" name="answer" placeholder="Enter Answer" />
-        </Form.Group>
-
-        <Form.Group className="mb-3" controlId="formBasicCheckbox">
-          <Form.Check
-            type="checkbox"
-            name="isMultiple"
-            label="Multiple Options"
-            checked={isChecked}
-            onChange={(e) => setIsChecked(e.target.checked)}
-          />
-          {isChecked && (
-            <>
-              <Form.Label>options</Form.Label>
-              <Form.Control
-                type="text"
-                name="options"
-                placeholder="Enter Answer"
-              />
-            </>
-          )}
-        </Form.Group>
-
-        {/* <Form.Group className="mb-3" controlId="answer">
-          <Form.Label>Image</Form.Label>
-          <Form.Control type="file" name="imageUrl" />
-        </Form.Group> */}
-
-        <Button variant="secondary" type="button" className="me-2">
-          Preview
-        </Button>
-        <Button variant="primary" type="submit">
-          Submit
-        </Button>
-      </Form>
+          <Toast.Body>Question saved</Toast.Body>
+        </Toast>
+      </ToastContainer>
     </section>
   );
 }

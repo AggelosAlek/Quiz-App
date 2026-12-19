@@ -5,7 +5,7 @@ import {
   doc,
   getDocs,
   query,
-  updateDoc,
+  setDoc,
   where,
 } from "firebase/firestore";
 import type { Question, SelectedCategory } from "../types/types";
@@ -40,14 +40,11 @@ export async function fetchQuestionsForSetup(
     }),
   );
 
-  console.log(perCategory);
-  console.log(perCategory.flat());
-
   return perCategory.flat();
 }
 
 export async function fetchQuestionsByCategory(
-  categoryId: string,
+  categoryId: number,
 ): Promise<Question[]> {
   const q = query(
     collection(db, "Questions"),
@@ -63,8 +60,9 @@ export async function createQuestion(input: QuestionInput): Promise<string> {
   return ref.id;
 }
 
-export const updateQuestion = (id: string, input: Partial<QuestionInput>) =>
-  updateDoc(doc(db, "Questions", id), input);
+// setDoc replaces the whole question, so a removed image or options really go away
+export const updateQuestion = (id: string, input: QuestionInput) =>
+  setDoc(doc(db, "Questions", id), input);
 
 export const deleteQuestion = (id: string) =>
   deleteDoc(doc(db, "Questions", id));
