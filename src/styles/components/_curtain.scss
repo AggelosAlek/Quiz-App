@@ -1,3 +1,8 @@
+// The diagonal cut runs from 56% at the top to 44% at the bottom
+$curtain-top: 56%;
+$curtain-bottom: 44%;
+$curtain-line: 3px; // green edge of each panel
+
 .curtain {
   position: fixed;
   inset: 0;
@@ -10,28 +15,51 @@
   }
 }
 
+// The panel itself is green. The dark fill on top is cut a little smaller,
+// so only a thin green line stays visible along the diagonal.
 .curtain-panel {
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.5%; // slight overlap so no gap shows in the middle
-  background: repeating-linear-gradient(
-    90deg,
-    $black2 0,
-    $black2 40px,
-    $black3 40px,
-    $black3 80px
-  );
+  inset: 0;
+  background-color: $green;
+}
+
+.curtain-fill {
+  position: absolute;
+  inset: 0;
 }
 
 .curtain-left {
-  left: -4px;
-  border-right: 4px solid $green;
+  clip-path: polygon(0 0, $curtain-top 0, $curtain-bottom 100%, 0 100%);
+
+  .curtain-fill {
+    background: linear-gradient(100deg, $black 0%, $black2 30%, $black3 56%);
+    clip-path: polygon(
+      0 0,
+      calc(#{$curtain-top} - #{$curtain-line}) 0,
+      calc(#{$curtain-bottom} - #{$curtain-line}) 100%,
+      0 100%
+    );
+  }
 }
 
 .curtain-right {
-  right: -4px;
-  border-left: 4px solid $green;
+  // starts 1px early, so nothing shines through between the panels
+  clip-path: polygon(
+    calc(#{$curtain-top} - 1px) 0,
+    100% 0,
+    100% 100%,
+    calc(#{$curtain-bottom} - 1px) 100%
+  );
+
+  .curtain-fill {
+    background: linear-gradient(280deg, $black 0%, $black2 30%, $black3 56%);
+    clip-path: polygon(
+      calc(#{$curtain-top} + #{$curtain-line}) 0,
+      100% 0,
+      100% 100%,
+      calc(#{$curtain-bottom} + #{$curtain-line}) 100%
+    );
+  }
 }
 
 .curtain-loader {
@@ -41,6 +69,50 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-family: $font-display;
+  gap: 1.5rem;
+}
+
+// solid backgrounds, so the green line doesn't run through the icon or text
+.curtain-badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 130px;
+  height: 130px;
+  color: $green;
+  font-size: 3.5rem;
+  background-color: $black;
+  border-radius: 50%;
+  box-shadow: 0 0 50px rgba($green, 0.35);
+}
+
+.curtain-ring {
+  position: absolute;
+  inset: 0;
+  border: 4px solid $black3;
+  border-top-color: $green;
+  border-radius: 50%;
+  animation: curtain-spin 1s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation-duration: 4s;
+  }
+}
+
+.curtain-label {
+  padding: 0.5rem 1.5rem;
   color: $white;
+  font-family: $font-display;
+  font-size: 1.5rem;
+  letter-spacing: 0.05em;
+  background-color: $black;
+  border: 2px solid $green;
+  border-radius: 50px;
+}
+
+@keyframes curtain-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
