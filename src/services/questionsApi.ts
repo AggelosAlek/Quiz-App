@@ -13,51 +13,65 @@ import { db } from "../firebase";
 
 export type QuestionInput = Omit<Question, "id">;
 
-export async function fetchQuestionsForSetup(
-  selected: SelectedCategory[],
-): Promise<Question[]> {
-  const perCategory = await Promise.all(
-    selected.map(async (sel) => {
-      const snap = await getDocs(
-        query(collection(db, "Questions"), where("categoryId", "==", sel.id)),
-      );
-      const pool = snap.docs.map(
-        (d) => ({ id: d.id, ...d.data() }) as Question,
-      );
+const questionsCollection = collection(db, "Questions");
 
-      return Object.entries(sel.multipliers).flatMap(([tier, count]) => {
-        const picked = shuffle(
-          pool.filter((q) => q.multiplier === Number(tier)),
-        ).slice(0, count);
-
-        if (picked.length < count) {
-          throw new Error(
-            `"${sel.id}" needs ${count} question(s) at ${tier}x but only has ${picked.length}`,
-          );
-        }
-        return picked;
-      });
-    }),
-  );
-
-  return perCategory.flat();
-}
+// ---- Reading ----
 
 export async function fetchQuestionsByCategory(
   categoryId: number,
 ): Promise<Question[]> {
-  const q = query(
-    collection(db, "Questions"),
+  const categoryQuery = query(
+    questionsCollection,
     where("categoryId", "==", categoryId),
   );
-  const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }) as Question);
+  const snapshot = await getDocs(categoryQuery);
+
+  // Firestore keeps the id outside the data, so put the two together
+  return snapshot.docs.map(
+    (document) => ({ id: document.id, ...document.data() }) as Question,
+  );
 }
 
+// The questions for a whole match. All categories load at the same time.
+export async function fetchQuestionsForSetup(
+  selectedCategories: SelectedCategory[],
+): Promise<Question[]> {
+  const questionsPerCategory = await Promise.all(
+    selectedCategories.map(async (category) => {
+      const allQuestions = await fetchQuestionsByCategory(category.id);
+      return pickQuestions(category, allQuestions);
+    }),
+  );
+
+  return questionsPerCategory.flat(); // one list instead of a list per category
+}
+
+// Picks random questions, as many per multiplier as the players chose.
+// category.multipliers looks like { "1": 2, "2": 1, "3": 1 }
+function pickQuestions(
+  category: SelectedCategory,
+  allQuestions: Question[],
+): Question[] {
+  return Object.entries(category.multipliers).flatMap(([multiplier, count]) => {
+    const matchingQuestions = allQuestions.filter(
+      (question) => question.multiplier === Number(multiplier),
+    );
+    const pickedQuestions = shuffle(matchingQuestions).slice(0, count);
+
+    if (pickedQuestions.length < count) {
+      throw new Error(
+        `"${category.id}" needs ${count} question(s) at ${multiplier}x but only has ${pickedQuestions.length}`,
+      );
+    }
+    return pickedQuestions;
+  });
+}
+
+// ---- Writing (admin only) ----
+
 export async function createQuestion(input: QuestionInput): Promise<string> {
-  const ref = await addDoc(collection(db, "Questions"), input);
-  console.log(ref);
-  return ref.id;
+  const newDocument = await addDoc(questionsCollection, input);
+  return newDocument.id;
 }
 
 // setDoc replaces the whole question, so a removed image or options really go away
@@ -67,11 +81,18 @@ export const updateQuestion = (id: string, input: QuestionInput) =>
 export const deleteQuestion = (id: string) =>
   deleteDoc(doc(db, "Questions", id));
 
+// ---- Helpers ----
+
+// Returns a shuffled copy (Fisher-Yates): goes from the last item to the first
+// and swaps each one with a random item at or before it
 function shuffle<T>(items: T[]): T[] {
-  const arr = [...items];
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
+  const shuffled = [...items];
+  for (let index = shuffled.length - 1; index > 0; index--) {
+    const randomIndex = Math.floor(Math.random() * (index + 1));
+    [shuffled[index], shuffled[randomIndex]] = [
+      shuffled[randomIndex],
+      shuffled[index],
+    ];
   }
-  return arr;
+  return shuffled;
 }

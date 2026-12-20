@@ -3,15 +3,11 @@ import { collection, getDocs } from "firebase/firestore";
 import type { Category } from "../types/types";
 
 export async function fetchCategories(): Promise<Category[]> {
-  const querySnapshot = await getDocs(collection(db, "Categories"));
-  const categories: Category[] = [];
+  const snapshot = await getDocs(collection(db, "Categories"));
+  const categories = snapshot.docs.map(
+    (document) => document.data() as Category,
+  );
 
-  querySnapshot.forEach((doc) => {
-    categories.push(doc.data() as Category);
-  });
-
-  // console.log(categories);
-
-  // sort categories numerically by id
-  return categories.sort((a, b) => a.id - b.id);
+  // smallest id first
+  return categories.sort((first, second) => first.id - second.id);
 }
