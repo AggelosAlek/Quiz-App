@@ -1,6 +1,7 @@
 import { useState } from "react";
 import Modal from "react-bootstrap/Modal";
 import type { Question } from "../types/types";
+import QuestionImage from "./QuestionImage";
 
 interface QuestionModalProps {
   show: boolean;
@@ -105,11 +106,7 @@ function QuestionModal({
       </div>
 
       {question.imageUrl && (
-        <img
-          src={question.imageUrl}
-          alt="Clue for this question"
-          className="question-modal-image"
-        />
+        <QuestionImage key={question.imageUrl} src={question.imageUrl} />
       )}
 
       <p id="question-modal-text" className="question-modal-text">

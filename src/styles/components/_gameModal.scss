@@ -29,6 +29,18 @@
     object-fit: contain;
   }
 
+  // keeps room for the image, so the text doesn't jump as much when it arrives
+  .question-modal-placeholder {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 40vh;
+    max-height: 320px;
+    color: $green;
+    background-color: $black3;
+    border-radius: 12px;
+  }
+
   .question-options {
     display: grid;
     grid-template-columns: repeat(2, 1fr);

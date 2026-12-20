@@ -33,6 +33,15 @@ function BattlePage() {
     dispatch(uiActions.openCurtain());
   }, [dispatch]);
 
+  useEffect(() => {
+    questions.forEach((question) => {
+      if (question.imageUrl) {
+        const image = new Image();
+        image.src = question.imageUrl;
+      }
+    });
+  }, [questions]);
+
   // const openQuestion = (question: Question) => {
   const openQuestion = () => {
     // const q: Question = {
