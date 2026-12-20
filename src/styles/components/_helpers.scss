@@ -79,25 +79,40 @@
 }
 
 // Configure page, match summary (display only)
-.summary-helper {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 1rem 0;
-  padding: 0.75rem 1rem;
-  color: $orange;
-  border: 1px solid $orange;
-  border-radius: 12px;
+// Its height is animated. Keep spacing on .summary-helpers inside it:
+// margin or padding here would stay until the end and then jump.
+.summary-helpers-collapse {
+  overflow: hidden;
+}
 
-  svg {
-    flex-shrink: 0;
-    font-size: 1.5rem;
+.summary-helpers {
+  padding: 0.5rem 0 1rem;
+
+  .summary-helpers-title {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+
+    span {
+      opacity: 0.6;
+    }
   }
 
-  .summary-helper-note {
-    margin-left: auto;
-    color: $white;
-    font-size: 0.875rem;
+  // a small tag, so it doesn't look like a button or a category
+  .summary-helper {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.75rem;
+    color: $orange;
+    font-size: 0.9375rem;
+    background-color: rgba($orange, 0.12);
+    border-radius: 50px;
+
+    svg {
+      font-size: 1.25rem;
+    }
   }
 }
 

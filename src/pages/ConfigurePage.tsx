@@ -4,6 +4,7 @@ import { TbMultiplier2X } from "react-icons/tb";
 
 import ConfigureCard from "../components/ConfigureCard";
 import HelperCard from "../components/HelperCard";
+import PlayerNameInput from "../components/PlayerNameInput";
 
 import { useAppDispatch, useAppSelector } from "../hooks";
 import SummaryDropdown from "../components/SummaryDropdown";
@@ -18,7 +19,6 @@ import { loadQuestions } from "../store/quiz";
 
 import { CURTAIN_MS } from "../components/Curtain";
 import { useState } from "react";
-import { Form } from "react-bootstrap";
 import ResumeGameModal from "../components/ResumeGameModal";
 import type { Player } from "../types/types";
 
@@ -190,23 +190,29 @@ function ConfigurePage() {
                   {showCategories}
                 </motion.div>
               </div>
-              <div className="configure-helpers col-12">
-                <div className="configure-section-title">
-                  <PiListNumbersLight />
-                  <h5>QUESTION helpers</h5>
+              <motion.div
+                initial={{ opacity: 0, y: 15 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.4 }}
+              >
+                <div className="configure-helpers col-12">
+                  <div className="configure-section-title">
+                    <PiListNumbersLight />
+                    <h5>QUESTION HELPERS</h5>
+                  </div>
                 </div>
-              </div>
-              <div className="configure-helpers-wrapper col-12">
-                <HelperCard
-                  icon={<TbMultiplier2X />}
-                  title="Double points"
-                  description="Each player can double one question per match."
-                  active={doublePoints}
-                  onToggle={() => {
-                    setDoublePoints((prev) => !prev);
-                  }}
-                />
-              </div>
+                <div className="configure-helpers-wrapper col-12">
+                  <HelperCard
+                    icon={<TbMultiplier2X />}
+                    title="Double points"
+                    description="Each player can double one question per match."
+                    active={doublePoints}
+                    onToggle={() => {
+                      setDoublePoints((prev) => !prev);
+                    }}
+                  />
+                </div>
+              </motion.div>
             </div>
             <div className="configure-summary col-3">
               <AnimatePresence mode="wait">
@@ -225,20 +231,27 @@ function ConfigurePage() {
                     <div className="configure-summary-details underline">
                       <AnimatePresence mode="popLayout">
                         {summaryCategories}
+                      </AnimatePresence>
+                      {/* Own AnimatePresence: popLayout would make the inputs jump */}
+                      <AnimatePresence initial={false}>
                         {doublePoints && (
                           <motion.div
-                            key="double-points"
-                            className="summary-helper"
-                            initial={{ x: "-10%", opacity: 0 }}
-                            animate={{ x: 0, opacity: 1 }}
-                            exit={{ x: "-10%", opacity: 0 }}
-                            transition={{ duration: 0.2 }}
+                            key="helpers"
+                            className="summary-helpers-collapse"
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.25, ease: "easeInOut" }}
                           >
-                            <TbMultiplier2X aria-hidden="true" />
-                            <span>Double points</span>
-                            <span className="summary-helper-note">
-                              1 per player
-                            </span>
+                            <div className="summary-helpers">
+                              <p className="summary-helpers-title">
+                                Helpers <span>1 per player</span>
+                              </p>
+                              <span className="summary-helper">
+                                <TbMultiplier2X aria-hidden="true" />
+                                Double points
+                              </span>
+                            </div>
                           </motion.div>
                         )}
                       </AnimatePresence>
@@ -248,27 +261,20 @@ function ConfigurePage() {
                     )} */}
                       </div>
                     </div>
-                    <div className="underline">
-                      <Form.Group className="mb-2" controlId="player1">
-                        <Form.Label>Player 1 Name</Form.Label>
-                        <Form.Control
-                          type="text"
-                          name="text1"
-                          placeholder="Enter Name"
-                          onChange={handleP1Change}
-                          value={player1Name}
-                        />
-                      </Form.Group>
-                      <Form.Group className="mb-3" controlId="player2">
-                        <Form.Label>Player 2 Name</Form.Label>
-                        <Form.Control
-                          type="text"
-                          name="text2"
-                          placeholder="Enter Name"
-                          onChange={handleP2Change}
-                          value={player2Name}
-                        />
-                      </Form.Group>
+                    <div className="player-names">
+                      <PlayerNameInput
+                        number={1}
+                        value={player1Name}
+                        onChange={handleP1Change}
+                      />
+                      <div className="player-names-vs" aria-hidden="true">
+                        VS
+                      </div>
+                      <PlayerNameInput
+                        number={2}
+                        value={player2Name}
+                        onChange={handleP2Change}
+                      />
                     </div>
                     <div className="text-center mt-4">
                       <RoundButton

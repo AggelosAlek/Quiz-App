@@ -1,0 +1,73 @@
+// Configure page, match summary: player 1 VS player 2
+.player-names {
+  margin: 2rem 0 1.5rem;
+
+  .player-names-vs {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.35rem 0;
+    color: $green;
+    font-family: $font-display;
+    font-size: 0.875rem;
+
+    // the lines on both sides of "VS"
+    &::before,
+    &::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background-color: $black3;
+    }
+  }
+}
+
+.player-name {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  background-color: $black3;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  cursor: text;
+  transition: 0.2s;
+
+  // the whole row lights up, so the input doesn't need its own outline
+  &:focus-within {
+    border-color: $green;
+
+    .player-name-number {
+      color: $black;
+      background-color: $green;
+    }
+  }
+
+  .player-name-number {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: $green;
+    font-family: $font-display;
+    background-color: $black2;
+    border-radius: 8px;
+    transition: 0.2s;
+  }
+
+  input {
+    flex: 1;
+    min-width: 0; // lets it shrink inside the narrow summary card
+    color: $white;
+    background-color: transparent;
+    border: none;
+    outline: none;
+
+    &::placeholder {
+      color: $white;
+      opacity: 0.5;
+    }
+  }
+}

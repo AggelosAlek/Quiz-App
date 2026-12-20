@@ -43,4 +43,6 @@ React 19, TypeScript, Vite, Redux Toolkit, Firebase (Firestore, Auth), react-boo
 - 50/50 is planned but not built; `fiftyFifty` is always `"disabled"`.
 - Known gap: the open question isn't saved, so refreshing during a question lets the player pick again.
 - Firestore calls go in `src/services/`. Collections are `Categories` and `Questions` (names are case-sensitive). Category ids are numbers, and questions refer to them through a numeric `categoryId`.
+- `/admin` is wrapped in `RequireAdmin` (Firebase email/password login). That only hides the page; `firestore.rules` is the real protection and only lets the admin's UID write. Deploy rule changes with `npx firebase-tools deploy --only firestore:rules`; committing them doesn't make them live.
+- Question images: the admin form uploads to Firebase Storage (`bios/`) on save and stores the link in `imageUrl`. Type and size limits are in both `src/services/storageApi.ts` and `storage.rules`. Replaced or removed images are not deleted from Storage.
 - `src/categoriesData.tsx` is unused; categories come from Firestore.

@@ -43,6 +43,12 @@
       margin-bottom: 3rem;
     }
 
+    // Stops the last category's margin from merging with the player names'
+    // margin, which made them jump when the helpers finished closing
+    .configure-summary-details {
+      padding-bottom: 1px;
+    }
+
     .configure-summary-card {
       padding: 2rem;
       background-color: $black2;

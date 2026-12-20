@@ -7,15 +7,16 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == "8g0oPJ2Eh6b4y8UhKXHxc4ebRdU2";
     }
 
-    match /categories/{id} {
+    // Collection names are case-sensitive and must match src/services
+    match /Categories/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    match /questions/{id} {
+    match /Questions/{id} {
       allow read: if true;
       allow create, update: if isAdmin()
-        && request.resource.data.categoryId is string
+        && request.resource.data.categoryId is int
         && request.resource.data.text is string
         && request.resource.data.answer is string
         && request.resource.data.multiplier in [1, 2, 3];

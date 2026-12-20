@@ -6,10 +6,20 @@ import {
   updateQuestion,
   type QuestionInput,
 } from "../../services/questionsApi";
+import {
+  IMAGE_TYPES,
+  MAX_IMAGE_MB,
+  uploadImage,
+} from "../../services/storageApi";
 import type { Category, Question } from "../../types/types";
 
-// Guess The Logo, Manager ID, Player ID: useless without a picture
-const IMAGE_CATEGORY_IDS = [3, 5, 6];
+// Categories that are useless without a picture, with the text they start with
+const IMAGE_CATEGORY_TEXTS: Record<number, string> = {
+  3: "Which club has this logo?", // Guess The Logo
+  5: "Who is the following manager?", // Manager ID
+  6: "Who is the following player?", // Player ID
+};
+const MULTIPLE_CHOICE_ID = 4; // the only category with options
 const MULTIPLIERS = [1, 2, 3] as const;
 
 interface QuestionFormProps {
@@ -31,10 +41,14 @@ function QuestionForm({
 }: QuestionFormProps) {
   const [movedTo, setMovedTo] = useState<number | null>(null); // null = not moved
   const [multiplier, setMultiplier] = useState(question?.multiplier ?? 1);
-  const [text, setText] = useState(question?.text ?? "");
+  const [typedText, setTypedText] = useState<string | null>(null); // null = not changed
   const [answer, setAnswer] = useState(question?.answer ?? "");
   const [imageUrl, setImageUrl] = useState(question?.imageUrl ?? "");
-  const [isMultiple, setIsMultiple] = useState(question?.options !== undefined);
+  // A chosen file is only uploaded on save, so cancelled questions leave no
+  // pictures behind. Until then "url" shows it straight from this computer.
+  const [newImage, setNewImage] = useState<{ file: File; url: string } | null>(
+    null,
+  );
   const [options, setOptions] = useState(question?.options?.join(", ") ?? "");
 
   const [preview, setPreview] = useState<QuestionInput | null>(null);
@@ -43,7 +57,10 @@ function QuestionForm({
 
   const formCategoryId = movedTo ?? categoryId;
   const category = categories.find((cat) => cat.id === formCategoryId);
-  const needsImage = IMAGE_CATEGORY_IDS.includes(formCategoryId);
+  const defaultText = IMAGE_CATEGORY_TEXTS[formCategoryId];
+  const needsImage = defaultText !== undefined;
+  const isMultiple = formCategoryId === MULTIPLE_CHOICE_ID;
+  const text = typedText ?? question?.text ?? defaultText ?? "";
 
   // Turns the fields into a question, or shows an error and returns null.
   // Preview and save both use it, so the preview is exactly what gets saved.
@@ -64,7 +81,9 @@ function QuestionForm({
 
     // Firestore rejects undefined, so only add these when they have a value
     const image = imageUrl.trim();
-    if (image) {
+    if (newImage) {
+      input.imageUrl = newImage.url; // replaced by the real link on save
+    } else if (image) {
       // "/bios/..." is a file in public/bios
       if (!image.startsWith("https://") && !image.startsWith("/bios/")) {
         setError("The image must start with https:// or /bios/");
@@ -72,7 +91,7 @@ function QuestionForm({
       }
       input.imageUrl = image;
     } else if (needsImage) {
-      setError("This category needs an image link");
+      setError("This category needs an image");
       return null;
     }
 
@@ -101,6 +120,30 @@ function QuestionForm({
     return input;
   };
 
+  const handleChooseImage = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (!IMAGE_TYPES.includes(file.type)) {
+      setError("Choose a PNG, JPG or WebP image");
+      e.target.value = "";
+      return;
+    }
+    if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
+      setError(`The image must be smaller than ${MAX_IMAGE_MB} MB`);
+      e.target.value = "";
+      return;
+    }
+    setError(null);
+    setNewImage({ file, url: URL.createObjectURL(file) });
+  };
+
+  const removeImage = () => {
+    if (newImage) URL.revokeObjectURL(newImage.url); // frees the memory
+    setNewImage(null);
+    setImageUrl("");
+  };
+
   const handlePreview = () => {
     setPreview(buildQuestion());
   };
@@ -113,13 +156,21 @@ function QuestionForm({
 
     setSaving(true);
     try {
+      if (newImage) {
+        const link = await uploadImage(newImage.file);
+        input.imageUrl = link;
+        // if saving fails after this, trying again won't upload it twice
+        removeImage();
+        setImageUrl(link);
+      }
+
       if (question) {
         await updateQuestion(question.id, input);
       } else {
         await createQuestion(input);
       }
       // keep the multiplier, so adding similar questions is faster
-      setText("");
+      setTypedText(null);
       setAnswer("");
       setImageUrl("");
       setOptions("");
@@ -130,6 +181,8 @@ function QuestionForm({
       setSaving(false);
     }
   };
+
+  const shownImage = newImage?.url ?? imageUrl.trim();
 
   const multiplierButtons = MULTIPLIERS.map((value) => {
     return (
@@ -178,7 +231,7 @@ function QuestionForm({
             rows={2}
             placeholder="Enter question"
             value={text}
-            onChange={(e) => setText(e.target.value)}
+            onChange={(e) => setTypedText(e.target.value)}
             required
           />
         </Form.Group>
@@ -194,27 +247,42 @@ function QuestionForm({
           />
         </Form.Group>
 
-        <Form.Group className="mb-3" controlId="imageUrl">
-          <Form.Label>
-            Image link {needsImage ? "(required)" : "(optional)"}
-          </Form.Label>
-          <Form.Control
-            type="text"
-            placeholder="/bios/bio-01.png or https://..."
-            value={imageUrl}
-            onChange={(e) => setImageUrl(e.target.value)}
-            required={needsImage}
-          />
+        <Form.Group className="mb-3" controlId="imageFile">
+          <Form.Label>Image {needsImage ? "(required)" : "(optional)"}</Form.Label>
+          {shownImage && (
+            <div className="admin-image">
+              <img src={shownImage} alt="Chosen for this question" />
+              <Button
+                variant="outline-light"
+                size="sm"
+                type="button"
+                disabled={saving}
+                onClick={removeImage}
+              >
+                Remove
+              </Button>
+            </div>
+          )}
+          {!shownImage && (
+            <Form.Control
+              type="file"
+              accept={IMAGE_TYPES.join(",")}
+              onChange={handleChooseImage}
+            />
+          )}
         </Form.Group>
 
-        <Form.Check
-          className="mb-3"
-          type="switch"
-          id="isMultiple"
-          label="Multiple choice"
-          checked={isMultiple}
-          onChange={(e) => setIsMultiple(e.target.checked)}
-        />
+        {!newImage && (
+          <Form.Group className="mb-3" controlId="imageUrl">
+            <Form.Label>Or use a link</Form.Label>
+            <Form.Control
+              type="text"
+              placeholder="https://... or /bios/bio-01.png"
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+            />
+          </Form.Group>
+        )}
 
         {isMultiple && (
           <Form.Group className="mb-3" controlId="options">
@@ -224,6 +292,7 @@ function QuestionForm({
               placeholder="Paris, Rome, Madrid, London"
               value={options}
               onChange={(e) => setOptions(e.target.value)}
+              required
             />
           </Form.Group>
         )}

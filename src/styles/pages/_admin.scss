@@ -84,6 +84,19 @@
     }
   }
 
+  .admin-image {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+
+    img {
+      max-width: 60%;
+      max-height: 160px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+  }
+
   .admin-questions {
     display: flex;
     flex-direction: column;

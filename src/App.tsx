@@ -4,6 +4,7 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import Root from "./pages/Root";
 import BattlePage from "./pages/BattlePage";
 import AdminPage from "./pages/AdminPage";
+import RequireAdmin from "./components/admin/RequireAdmin";
 import { useEffect } from "react";
 import { loadCategories } from "./store/quiz";
 import { useAppDispatch } from "./hooks";
@@ -17,7 +18,14 @@ const router = createBrowserRouter([
       { path: "/", element: <HomePage /> },
       { path: "/configure", element: <ConfigurePage /> },
       { path: "/battle", element: <BattlePage /> },
-      { path: "/admin", element: <AdminPage /> },
+      {
+        path: "/admin",
+        element: (
+          <RequireAdmin>
+            <AdminPage />
+          </RequireAdmin>
+        ),
+      },
     ],
   },
 ]);

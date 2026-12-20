@@ -3,6 +3,7 @@ import { Alert, Button, Spinner, Toast, ToastContainer } from "react-bootstrap";
 import { CategoryIcon } from "../components/CategoryIcon";
 import QuestionForm from "../components/admin/QuestionForm";
 import { useAppSelector } from "../hooks";
+import { logOut } from "../services/authApi";
 import { fetchQuestionsByCategory } from "../services/questionsApi";
 import type { Question } from "../types/types";
 
@@ -120,6 +121,14 @@ function AdminPage() {
       <aside className="admin-sidebar">
         <h5>Categories</h5>
         {sidebarItems}
+        <Button
+          variant="outline-light"
+          size="sm"
+          className="mt-3"
+          onClick={() => logOut()}
+        >
+          Log out
+        </Button>
       </aside>
 
       <QuestionForm
