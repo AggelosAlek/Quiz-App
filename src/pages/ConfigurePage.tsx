@@ -281,6 +281,11 @@ function ConfigurePage() {
                         disabled={questionsLoading}
                         onClick={startQuiz}
                       />
+                      {error && (
+                        <p role="alert" className="text-danger mt-3">
+                          {error}
+                        </p>
+                      )}
                     </div>
                   </motion.div>
                 ) : (

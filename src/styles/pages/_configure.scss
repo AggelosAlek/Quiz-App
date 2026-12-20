@@ -5,6 +5,14 @@
     h3 {
       color: $green;
     }
+
+    @media (max-width: 575px) {
+      margin: 2rem 0;
+
+      h3 {
+        font-size: 36px;
+      }
+    }
   }
 
   .configure-content {
@@ -12,6 +20,37 @@
     width: 100%;
     gap: 2rem;
     justify-content: space-between;
+
+    // phones and tablets: the summary goes under the options
+    @media (max-width: 991px) {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    // takes the space the summary leaves, instead of always 75%
+    .configure-options {
+      flex: 1;
+      min-width: 0;
+
+      @media (max-width: 991px) {
+        width: 100%;
+      }
+    }
+
+    .configure-summary {
+      min-width: 270px;
+
+      @media (max-width: 991px) {
+        width: 100%;
+        margin-bottom: 3rem;
+      }
+
+      @media (max-width: 575px) {
+        h3 {
+          font-size: 32px;
+        }
+      }
+    }
 
     .configure-section-title {
       display: flex;
@@ -32,6 +71,15 @@
       gap: 1rem;
 
       margin-bottom: 3rem;
+
+      @media (max-width: 991px) {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+      }
+
+      @media (max-width: 575px) {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
     .configure-helpers-wrapper {
       display: flex;
@@ -54,6 +102,10 @@
       background-color: $black2;
       border-radius: $border-radius;
       box-shadow: $shadow-card;
+
+      @media (max-width: 575px) {
+        padding: 1.5rem;
+      }
     }
   }
 }

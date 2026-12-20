@@ -2,6 +2,12 @@
   width: 200px;
   height: 200px;
   text-align: center;
+
+  @media (max-width: 991px) {
+    width: 100%; // the grid decides the width
+    height: 150px;
+  }
+
   display: flex;
   flex-direction: column;
   justify-content: center;

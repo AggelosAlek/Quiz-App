@@ -3,12 +3,7 @@
   flex-direction: column;
   gap: 1.5rem;
   padding: 2rem;
-  color: $white;
-  text-align: center;
-  background-color: $black2;
-  border: 1px solid $black3;
-  border-radius: $border-radius;
-  box-shadow: $shadow-card;
+  @include modal-card;
 
   .question-modal-text {
     font-size: 1.75rem;
@@ -85,29 +80,38 @@
     button {
       flex: 1;
       max-width: 220px;
-      padding: 0.75rem 1rem;
-      color: $white;
-      background-color: $green;
-      border: 2px solid $green;
-      border-radius: 50px;
-      transition: 0.2s;
+      @include pill-button($green);
 
       &:disabled {
         opacity: 0.35;
         cursor: not-allowed;
       }
 
-      &:hover:not(:disabled) {
-        background-color: transparent;
-      }
-
       &.wrong {
-        background-color: $danger;
-        border-color: $danger;
+        @include pill-button($danger);
+      }
+    }
+  }
 
-        &:hover:not(:disabled) {
-          background-color: transparent;
-        }
+  @media (max-width: 575px) {
+    gap: 1.25rem;
+    padding: 1.25rem;
+
+    .question-modal-text {
+      font-size: 1.4rem;
+    }
+
+    .question-modal-answer {
+      font-size: 1.75rem;
+    }
+
+    .question-options {
+      gap: 0.75rem;
+
+      .question-option {
+        padding: 0.75rem;
+        font-size: 1.1rem;
+        overflow-wrap: anywhere;
       }
     }
   }

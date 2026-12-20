@@ -1,7 +1,17 @@
+import { useCallback, useState } from "react";
 import HomeCard from "../components/HomeCard";
-import { motion, MotionConfig, type Variants } from "motion/react";
+import Splash from "../components/Splash";
+import {
+  AnimatePresence,
+  motion,
+  MotionConfig,
+  type Variants,
+} from "motion/react";
 import { IoGameControllerOutline } from "react-icons/io5";
 import { AiOutlineGlobal } from "react-icons/ai";
+
+// sessionStorage: the splash plays once per tab, not on every visit to "/"
+const SPLASH_KEY = "introSeen";
 
 const pageVariants: Variants = {
   hidden: {},
@@ -14,13 +24,26 @@ const textVariants: Variants = {
 };
 
 function HomePage() {
+  const [showSplash, setShowSplash] = useState(
+    () => sessionStorage.getItem(SPLASH_KEY) === null,
+  );
+
+  // useCallback: a new function on each render would restart the splash timer
+  const handleSplashDone = useCallback(() => {
+    sessionStorage.setItem(SPLASH_KEY, "true");
+    setShowSplash(false);
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {showSplash && <Splash key="splash" onDone={handleSplashDone} />}
+      </AnimatePresence>
       <motion.section
         className="Home container"
         variants={pageVariants}
         initial="hidden"
-        animate="show"
+        animate={showSplash ? "hidden" : "show"} // wait for the splash
       >
         <motion.div className="home-text" variants={textVariants}>
           <h1>SELECT MODE</h1>

@@ -1,4 +1,3 @@
-import type { SetStateAction } from "react";
 import { useAppSelector } from "../hooks";
 import type { Category, Question } from "../types/types";
 import { CategoryIcon } from "./CategoryIcon";
@@ -15,24 +14,10 @@ function CategoryItem({
   questions,
   onClick,
   activeQuestion,
-  ...rest
 }: CategoryItemProps) {
   const answeredQuestion = useAppSelector(
     (state) => state.quiz.answeredQuestionIds,
   );
-  // console.log(category);
-  // const multipliers = Object.entries(category.multipliers).map(
-  //   (multiplier: any) => {
-  //     console.log(multiplier);
-  //     return (
-  //       <div {...rest} className="category-item-multiplier">
-  //         <h4>{multiplier}x</h4>
-  //       </div>
-
-  //     );
-  //   },
-  // );
-
   const multipliers = questions.map((q: Question) => (
     <button
       key={q.id}

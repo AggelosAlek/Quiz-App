@@ -48,9 +48,6 @@ function SummaryDropdown({ category }: SummaryDropdownProps) {
     );
     setActiveKey(null);
   };
-  const handleClickCancel = () => {
-    setMultiplier(category.multipliers);
-  };
 
   return (
     <motion.div
@@ -78,9 +75,6 @@ function SummaryDropdown({ category }: SummaryDropdownProps) {
               >
                 SAVE
               </button>
-              {/* <button className="btn dropdown-btn" onClick={handleClickCancel}>
-                CANCEL
-              </button> */}
             </div>
           </Accordion.Body>
         </Accordion.Item>

@@ -1,0 +1,32 @@
+// The two halves use the panel styles from _curtain.scss
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 200; // above the header (100)
+  overflow: hidden;
+  cursor: pointer;
+
+  // Two equal columns: the gap is always in the centre, where the
+  // diagonal line passes between the words
+  .splash-title {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(1.5rem, 5vw, 4rem);
+    color: $white;
+    font-family: $font-family-heading;
+    font-size: clamp(2.75rem, 12vw, 8rem); // grows with the screen
+    line-height: 1.2;
+    white-space: nowrap;
+
+    span:first-child {
+      justify-self: end;
+    }
+
+    span:last-child {
+      justify-self: start;
+    }
+  }
+}

@@ -1,4 +1,3 @@
-import Button from "react-bootstrap/Button";
 import Modal from "react-bootstrap/Modal";
 import type { Player } from "../types/types";
 
@@ -45,9 +44,9 @@ function WinnerModal({
           </div>
         </div>
 
-        <Button variant="success" onClick={onContinue}>
+        <button type="button" onClick={onContinue}>
           Continue
-        </Button>
+        </button>
       </Modal.Body>
     </Modal>
   );

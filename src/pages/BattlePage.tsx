@@ -139,7 +139,7 @@ function BattlePage() {
           )}
         </div>
         {categories}
-        <div className="mt-5 col-12 d-flex align-items-center justify-content-center">
+        <div className="my-5 col-12 d-flex align-items-center justify-content-center">
           <button
             onClick={() => openQuestion()}
             className="h5"

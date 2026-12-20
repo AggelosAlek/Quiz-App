@@ -1,47 +1,60 @@
-import { motion } from "motion/react";
+import { motion, MotionConfig } from "motion/react";
 import { CgProfile } from "react-icons/cg";
-import { IoSettingsSharp } from "react-icons/io5";
-import { useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAppSelector } from "../hooks";
 
 function Header() {
-  const navigate = useNavigate();
   const location = useLocation();
   const showScore = location.pathname === "/battle";
   const players = useAppSelector((state) => state.quiz.players);
+  const currentPlayer = useAppSelector((state) => state.quiz.currentPlayer);
 
   return (
     <header>
       <div className="container header">
-        <div className="logo green" onClick={() => navigate("/")}>
+        <Link className="logo green" to={"/"}>
           ELITE STAKES
-        </div>
+        </Link>
         {showScore && (
-          <div className="score d-flex justify-content-center align-items-center gap-2">
-            {/* <p>score</p> */}
-            <h4 className="green">
-              {players.player1.score} - {players.player2.score}
-            </h4>
-          </div>
+          <MotionConfig reducedMotion="user">
+            <div className="score d-flex justify-content-center align-items-center gap-2">
+              <span
+                className={`score-name ${currentPlayer === "player1" ? "active" : ""}`}
+              >
+                {players.player1.name}
+              </span>
+
+              <span className="score-points green">
+                <motion.span
+                  key={`p1-${players.player1.score}`}
+                  className="score-value"
+                  animate={{ scale: [1, 1.5, 1] }}
+                  transition={{ duration: 0.4, delay: 0.3 }}
+                >
+                  {players.player1.score}
+                </motion.span>
+                {" - "}
+                <motion.span
+                  key={`p2-${players.player2.score}`}
+                  className="score-value"
+                  animate={{ scale: [1, 1.5, 1] }}
+                  transition={{ duration: 0.4, delay: 0.3 }}
+                >
+                  {players.player2.score}
+                </motion.span>
+              </span>
+              <span
+                className={`score-name ${currentPlayer === "player2" ? "active" : ""}`}
+              >
+                {players.player2.name}
+              </span>
+            </div>
+          </MotionConfig>
         )}
         <div className="header-icons">
-          <div className="header-icon" onClick={() => navigate("/admin")}>
+          <Link className="header-icon green" aria-label="Admin" to={"/admin"}>
             <CgProfile />
-          </div>
-          <motion.div
-            whileHover={{
-              rotate: 90,
-              transition: { type: "spring", stiffness: 200, damping: 10 },
-            }}
-            whileTap={{
-              rotate: 180,
-              scale: 0.9,
-              transition: { duration: 0.15 },
-            }}
-            className="header-icon"
-          >
-            <IoSettingsSharp />
-          </motion.div>
+          </Link>
         </div>
       </div>
     </header>
