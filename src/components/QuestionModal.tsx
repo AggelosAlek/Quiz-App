@@ -2,12 +2,14 @@ import { useState } from "react";
 import Modal from "react-bootstrap/Modal";
 import type { Question } from "../types/types";
 import QuestionImage from "./QuestionImage";
+import Top5Answer from "./Top5Answer";
 
 interface QuestionModalProps {
   show: boolean;
   question: Question | null;
   categoryName?: string;
-  onResult: (correct: boolean) => void;
+  // the points earned, before double points. Each question type has its own rules.
+  onResult: (points: number) => void;
   onClose?: () => void; // only for the admin preview, players can't close it
 }
 
@@ -29,7 +31,7 @@ function QuestionModal({
     // start clean for the next question
     setShowAnswer(false);
     setSelectedOption(null);
-    onResult(correct);
+    onResult(correct ? question.multiplier : 0);
   };
 
   // only multiple choice questions have options
@@ -113,13 +115,24 @@ function QuestionModal({
         {question.text}
       </p>
 
-      {options && <div className="question-options">{options}</div>}
+      {question.top5 ? (
+        // key: a new question starts with empty slots and no mistakes
+        <Top5Answer
+          key={question.id}
+          answers={question.top5}
+          onFinish={onResult}
+        />
+      ) : (
+        <>
+          {options && <div className="question-options">{options}</div>}
 
-      {showAnswer && !options && (
-        <p className="question-modal-answer green">{question.answer}</p>
+          {showAnswer && !options && (
+            <p className="question-modal-answer green">{question.answer}</p>
+          )}
+
+          <div className="question-modal-buttons">{buttons}</div>
+        </>
       )}
-
-      <div className="question-modal-buttons">{buttons}</div>
 
       {onClose && (
         <button className="question-modal-close" onClick={onClose}>

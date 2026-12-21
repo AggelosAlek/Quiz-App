@@ -128,3 +128,102 @@
     }
   }
 }
+
+// ---- Top 5 questions ----
+.question-modal {
+  .top5-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .top5-slot {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    color: $white;
+    font-size: 1.25rem;
+    background-color: $black3;
+    border: 2px solid $black3;
+    border-radius: $border-radius;
+    transition: 0.2s;
+
+    &.found {
+      color: $green;
+      border-color: $green;
+    }
+
+    // shown at the end, so players learn the ones they missed
+    &.missed {
+      color: $danger;
+      border-color: $danger;
+    }
+  }
+
+  .top5-rank {
+    min-width: 1.5rem;
+    font-family: $font-display;
+    opacity: 0.6;
+  }
+
+  .top5-name {
+    flex: 1; // pushes the value to the right edge
+  }
+
+  .top5-value {
+    font-family: $font-display;
+    white-space: nowrap;
+  }
+
+  .top5-form {
+    display: flex;
+    gap: 0.75rem;
+
+    input {
+      flex: 1;
+      min-width: 0; // lets the input shrink on small screens
+      padding: 0.75rem 1rem;
+      color: $white;
+      font-size: 1.1rem;
+      background-color: $black2;
+      border: 2px solid $black3;
+      border-radius: $border-radius;
+
+      &:focus {
+        border-color: $orange;
+        outline: none;
+      }
+    }
+
+    button {
+      @include pill-button($green);
+
+      &:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  .top5-status,
+  .top5-message {
+    margin: 0;
+    text-align: center;
+  }
+
+  .top5-message {
+    color: $orange;
+  }
+
+  @media (max-width: 575px) {
+    .top5-slot {
+      padding: 0.6rem 0.8rem;
+      font-size: 1.1rem;
+      overflow-wrap: anywhere;
+    }
+  }
+}

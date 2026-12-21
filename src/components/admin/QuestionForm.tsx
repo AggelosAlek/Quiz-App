@@ -11,7 +11,9 @@ import {
   MAX_IMAGE_MB,
   uploadImage,
 } from "../../services/storageApi";
-import type { Category, Question } from "../../types/types";
+import { normalize } from "../../utils/matchAnswer";
+import { TOP5_SIZE, top5Ranks } from "../../utils/top5";
+import type { Category, Question, Top5Entry } from "../../types/types";
 
 // Categories that are useless without a picture, with the text they start with
 const IMAGE_CATEGORY_TEXTS: Record<number, string> = {
@@ -20,6 +22,12 @@ const IMAGE_CATEGORY_TEXTS: Record<number, string> = {
   6: "Who is the following player?", // Player ID
 };
 const MULTIPLE_CHOICE_ID = 4; // the only category with options
+const TOP5_ID = 7; // its questions have a list of 5+ answers instead of one
+const TOP5_MULTIPLIER = 3; // all 5 found = 3 points, the most a top 5 gives
+
+// a new array of new objects each time, so the boxes never share one
+const emptyTop5 = () =>
+  Array.from({ length: TOP5_SIZE }, () => ({ name: "", value: "" }));
 const MULTIPLIERS = [1, 2, 3] as const;
 
 interface QuestionFormProps {
@@ -50,6 +58,11 @@ function QuestionForm({
     null,
   );
   const [options, setOptions] = useState(question?.options?.join(", ") ?? "");
+  // one box per rank, so the order is kept
+  const [top5, setTop5] = useState<{ name: string; value: string }[]>(
+    question?.top5?.map(({ name, value }) => ({ name, value: value ?? "" })) ??
+      emptyTop5(),
+  );
 
   const [preview, setPreview] = useState<QuestionInput | null>(null);
   const [saving, setSaving] = useState(false);
@@ -60,6 +73,7 @@ function QuestionForm({
   const defaultText = IMAGE_CATEGORY_TEXTS[formCategoryId];
   const needsImage = defaultText !== undefined;
   const isMultiple = formCategoryId === MULTIPLE_CHOICE_ID;
+  const isTop5 = formCategoryId === TOP5_ID;
   const text = typedText ?? question?.text ?? defaultText ?? "";
 
   // Turns the fields into a question, or shows an error and returns null.
@@ -67,12 +81,45 @@ function QuestionForm({
   const buildQuestion = (): QuestionInput | null => {
     setError(null);
 
+    // Firestore rejects undefined, so an empty value is left out, not saved
+    const top5List: Top5Entry[] = top5.map(({ name, value }) =>
+      value.trim()
+        ? { name: name.trim(), value: value.trim() }
+        : { name: name.trim() },
+    );
+    const top5Names = top5List.map((entry) => entry.name);
+
     const input: QuestionInput = {
       categoryId: formCategoryId,
-      multiplier,
+      multiplier: isTop5 ? TOP5_MULTIPLIER : multiplier,
       text: text.trim(),
-      answer: answer.trim(),
+      // a top 5 still needs an answer, so it's the names, in rank order
+      answer: isTop5 ? top5Names.join(", ") : answer.trim(),
     };
+
+    if (isTop5) {
+      if (top5Names.some((name) => name === "")) {
+        setError(`Fill in all ${TOP5_SIZE} names`);
+        return null;
+      }
+      // compared the way the game compares guesses, so "Salah" and "salah"
+      // count as the same name
+      if (new Set(top5Names.map(normalize)).size !== top5Names.length) {
+        setError("Every name must be different");
+        return null;
+      }
+      // a name after the 5th only belongs if it's tied with the 5th,
+      // otherwise players could never find all the names that count
+      const ranks = top5Ranks(top5List);
+      const notTied = ranks.findIndex((rank) => rank > TOP5_SIZE);
+      if (notTied !== -1) {
+        setError(
+          `Name ${notTied + 1} isn't tied with name ${TOP5_SIZE}: give it exactly the same value, or remove it`,
+        );
+        return null;
+      }
+      input.top5 = top5List;
+    }
 
     if (!input.text || !input.answer) {
       setError("Fill in the question and the answer");
@@ -144,6 +191,23 @@ function QuestionForm({
     setImageUrl("");
   };
 
+  const updateTop5 = (index: number, field: "name" | "value", text: string) => {
+    setTop5((prev) =>
+      prev.map((entry, i) =>
+        i === index ? { ...entry, [field]: text } : entry,
+      ),
+    );
+  };
+
+  // for players tied with the 5th
+  const addTop5Row = () => {
+    setTop5((prev) => [...prev, { name: "", value: "" }]);
+  };
+
+  const removeTop5Row = (index: number) => {
+    setTop5((prev) => prev.filter((_, i) => i !== index));
+  };
+
   const handlePreview = () => {
     setPreview(buildQuestion());
   };
@@ -174,6 +238,7 @@ function QuestionForm({
       setAnswer("");
       setImageUrl("");
       setOptions("");
+      setTop5(emptyTop5());
       onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save question");
@@ -219,10 +284,17 @@ function QuestionForm({
           </Form.Group>
         )}
 
-        <div className="mb-3">
-          <p className="mb-2">Multiplier</p>
-          <div className="admin-multipliers">{multiplierButtons}</div>
-        </div>
+        {isTop5 ? (
+          <p className="mb-3">
+            Top 5 questions are always {TOP5_MULTIPLIER}x: all 5 found ={" "}
+            {TOP5_MULTIPLIER} points, stopping at 4 = 1 point.
+          </p>
+        ) : (
+          <div className="mb-3">
+            <p className="mb-2">Multiplier</p>
+            <div className="admin-multipliers">{multiplierButtons}</div>
+          </div>
+        )}
 
         <Form.Group className="mb-3" controlId="question">
           <Form.Label>Question</Form.Label>
@@ -236,19 +308,71 @@ function QuestionForm({
           />
         </Form.Group>
 
-        <Form.Group className="mb-3" controlId="answer">
-          <Form.Label>Answer</Form.Label>
-          <Form.Control
-            type="text"
-            placeholder="Enter answer"
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            required
-          />
-        </Form.Group>
+        {isTop5 ? (
+          <fieldset className="mb-3">
+            <legend className="fs-6">
+              The {TOP5_SIZE} names, in rank order. Write each full name the way
+              Google shows it: players must type it the same way. The value
+              (like "27 goals" or "€100m") shows once the name is found. If more
+              players are tied with the 5th, add them too: players then have to
+              find any {TOP5_SIZE}, and tied names need the same value.
+            </legend>
+            {top5.map((entry, index) => (
+              <div key={index} className="d-flex gap-2 mb-2">
+                <Form.Control
+                  type="text"
+                  placeholder={`${index + 1}. Name`}
+                  aria-label={`Name ${index + 1}`}
+                  value={entry.name}
+                  onChange={(e) => updateTop5(index, "name", e.target.value)}
+                  required
+                />
+                <Form.Control
+                  className="w-50"
+                  type="text"
+                  placeholder="Value (optional)"
+                  aria-label={`Value ${index + 1}, like 27 goals or €100m`}
+                  value={entry.value}
+                  onChange={(e) => updateTop5(index, "value", e.target.value)}
+                />
+                {index >= TOP5_SIZE && (
+                  <Button
+                    variant="outline-light"
+                    type="button"
+                    aria-label={`Remove name ${index + 1}`}
+                    onClick={() => removeTop5Row(index)}
+                  >
+                    ✕
+                  </Button>
+                )}
+              </div>
+            ))}
+            <Button
+              variant="outline-light"
+              size="sm"
+              type="button"
+              onClick={addTop5Row}
+            >
+              + Add tied name
+            </Button>
+          </fieldset>
+        ) : (
+          <Form.Group className="mb-3" controlId="answer">
+            <Form.Label>Answer</Form.Label>
+            <Form.Control
+              type="text"
+              placeholder="Enter answer"
+              value={answer}
+              onChange={(e) => setAnswer(e.target.value)}
+              required
+            />
+          </Form.Group>
+        )}
 
         <Form.Group className="mb-3" controlId="imageFile">
-          <Form.Label>Image {needsImage ? "(required)" : "(optional)"}</Form.Label>
+          <Form.Label>
+            Image {needsImage ? "(required)" : "(optional)"}
+          </Form.Label>
           {shownImage && (
             <div className="admin-image">
               <img src={shownImage} alt="Chosen for this question" />

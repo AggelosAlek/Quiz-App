@@ -63,16 +63,13 @@ function BattlePage() {
     setShow(true);
   };
 
-  const handleResult = (correct: boolean) => {
+  // points come from the modal, which knows each question type's rules
+  const handleResult = (earned: number) => {
     setShow(false); // keep activeQuestion so the content doesn't vanish mid-fade
 
     if (activeQuestion) {
-      if (correct) {
-        ///add points
-        const points = doubleActive
-          ? activeQuestion.multiplier * 2
-          : activeQuestion.multiplier;
-
+      if (earned > 0) {
+        const points = doubleActive ? earned * 2 : earned;
         dispatch(quizActions.updateScore({ player: currentPlayer, points }));
       }
 

@@ -5,6 +5,7 @@ import { RiSortNumberAsc } from "react-icons/ri";
 import { GrUserManager } from "react-icons/gr";
 import { TbPlayFootball } from "react-icons/tb";
 import { MdOutlineHexagon } from "react-icons/md";
+import { PiNumberSquareFive } from "react-icons/pi";
 
 interface CategoryIconProps {
   iconName: string;
@@ -24,6 +25,8 @@ export function CategoryIcon({ iconName }: CategoryIconProps) {
       return <GrUserManager />;
     case "player":
       return <TbPlayFootball />;
+    case "five":
+      return <PiNumberSquareFive />;
     default:
       return null;
   }

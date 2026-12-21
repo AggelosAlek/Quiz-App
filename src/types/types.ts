@@ -16,8 +16,17 @@ export interface Question {
   multiplier: 1 | 2 | 3;
   text: string;
   answer: string;
+  top5?: Top5Entry[]; // only for top 5 questions, in rank order
   options?: string[]; // only for multiple-choice style questions
   imageUrl?: string; // logo / manager / player questions
+}
+
+// One place in a top 5. value is free text, shown next to the name:
+// "27 goals", "€222m". An object, not a pair of arrays, so the name and
+// its value can't get out of step.
+export interface Top5Entry {
+  name: string;
+  value?: string;
 }
 
 // What the player picked on the configure page (this is what gets persisted)
