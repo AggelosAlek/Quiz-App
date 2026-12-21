@@ -24,3 +24,5 @@ dist-ssr
 *.sw?
 .env
 project.tar.gz
+# Firebase deploy cache
+.firebase/
