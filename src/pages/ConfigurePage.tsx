@@ -14,7 +14,11 @@ import { AnimatePresence, motion } from "motion/react";
 
 import Spinner from "react-bootstrap/esm/Spinner";
 import { uiActions } from "../store/ui";
-import { quizActions, selectGameInProgress } from "../store/quiz";
+import {
+  quizActions,
+  selectGameInProgress,
+  selectSetupError,
+} from "../store/quiz";
 import { loadQuestions } from "../store/quiz";
 
 import { CURTAIN_MS } from "../components/Curtain";
@@ -52,6 +56,7 @@ function ConfigurePage() {
     (state) => state.quiz.questionsLoading,
   );
 
+  const setupError = useAppSelector(selectSetupError);
   const gameInProgress = useAppSelector(selectGameInProgress);
   const [showResume, setShowResume] = useState(gameInProgress);
 
@@ -81,6 +86,7 @@ function ConfigurePage() {
 
   const startQuiz = async () => {
     if (questionsLoading) return; // ignore double clicks
+    if (setupError) return; // the disabled button is only UI; refuse here too
     setError(null);
 
     const name1 = player1Name.trim() || "Player 1";
@@ -255,11 +261,11 @@ function ConfigurePage() {
                           </motion.div>
                         )}
                       </AnimatePresence>
-                      <div>
-                        {/* {selectedCategories.length < 3 && (
-                      <div>{selectedCategories.length}/3</div>
-                    )} */}
-                      </div>
+                      {setupError && (
+                        <p className="text-warning text-center small mt-3 mb-0">
+                          {setupError}
+                        </p>
+                      )}
                     </div>
                     <div className="player-names">
                       <PlayerNameInput
@@ -278,7 +284,7 @@ function ConfigurePage() {
                     </div>
                     <div className="text-center mt-4">
                       <RoundButton
-                        disabled={questionsLoading}
+                        disabled={questionsLoading || setupError !== null}
                         onClick={startQuiz}
                       />
                       {error && (

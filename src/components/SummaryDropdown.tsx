@@ -1,7 +1,7 @@
 import Accordion from "react-bootstrap/Accordion";
 import ConfigureCounter from "./ConfigureCounter";
 import { useEffect, useState } from "react";
-import { quizActions } from "../store/quiz";
+import { MAX_QUESTIONS_PER_CATEGORY, quizActions } from "../store/quiz";
 import { useAppDispatch } from "../hooks";
 import { CategoryIcon } from "./CategoryIcon";
 import { motion } from "motion/react";
@@ -15,19 +15,16 @@ function SummaryDropdown({ category }: SummaryDropdownProps) {
   const dispatch = useAppDispatch();
 
   const [multipliers, setMultiplier] = useState(category.multipliers);
-  const [totalPoints, setTotalPoints] = useState<number>(0);
+  // How many questions this category has; the counters cap it at 3
+  const totalPoints = Object.values(multipliers).reduce((a, b) => a + b, 0);
   const [activeKey, setActiveKey] = useState<any>(null);
 
+  // Save every change straight away, so the setup check sees it
   useEffect(() => {
-    let sum = 0;
-    const total = Object.values(multipliers);
-
-    for (const num of total) {
-      sum += num;
-    }
-
-    setTotalPoints(sum);
-  }, [multipliers]);
+    dispatch(
+      quizActions.updateCategoryMultipliers({ id: category.id, multipliers }),
+    );
+  }, [multipliers, category.id, dispatch]);
 
   const showMultipliers = Object.entries(category.multipliers).map(
     (multiplier: any, index) => {
@@ -41,13 +38,6 @@ function SummaryDropdown({ category }: SummaryDropdownProps) {
       );
     },
   );
-
-  const handleClickSave = () => {
-    dispatch(
-      quizActions.updateCategoryMultipliers({ id: category.id, multipliers }),
-    );
-    setActiveKey(null);
-  };
 
   return (
     <motion.div
@@ -67,15 +57,15 @@ function SummaryDropdown({ category }: SummaryDropdownProps) {
             {category?.name}
           </Accordion.Header>
           <Accordion.Body>
+            <p
+              className={`question-limit ${totalPoints >= MAX_QUESTIONS_PER_CATEGORY ? "reached" : ""}`}
+            >
+              {totalPoints}/{MAX_QUESTIONS_PER_CATEGORY} questions
+              {totalPoints >= MAX_QUESTIONS_PER_CATEGORY
+                ? " · limit reached"
+                : ` · max ${MAX_QUESTIONS_PER_CATEGORY} per category`}
+            </p>
             {showMultipliers}
-            <div className="col-12 d-flex gap-2 justify-content-center align-items-center">
-              <button
-                className="btn dropdown-btn-green"
-                onClick={handleClickSave}
-              >
-                SAVE
-              </button>
-            </div>
           </Accordion.Body>
         </Accordion.Item>
       </Accordion>

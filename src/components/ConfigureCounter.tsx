@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import type { MultiplierCounts } from "../types/types";
+import { MAX_QUESTIONS_PER_CATEGORY } from "../store/quiz";
 
 interface ConfigureCounterProps {
   multiplier: MultiplierCounts;
@@ -29,7 +30,7 @@ function ConfigureCounter({
   };
   const increment = () => {
     setCounter((prevCounter) =>
-      prevCounter < 3 && totalPoints < 3 ? prevCounter + 1 : prevCounter,
+      totalPoints < MAX_QUESTIONS_PER_CATEGORY ? prevCounter + 1 : prevCounter,
     );
   };
   // [1,2,3]

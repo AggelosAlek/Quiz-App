@@ -239,6 +239,39 @@ export const selectGameOver = (state: { quiz: QuizState }) =>
   state.quiz.questions.length > 0 &&
   state.quiz.answeredQuestionIds.length === state.quiz.questions.length;
 
+export const MIN_CATEGORIES = 3;
+export const MAX_QUESTIONS_PER_CATEGORY = 3;
+
+// Why the match can't start yet, or null if it can. A question is worth its
+// multiplier, so the board's total points must be even for a draw to be
+// possible.
+export const selectSetupError = (state: { quiz: QuizState }) => {
+  const { selectedCategories } = state.quiz;
+
+  if (selectedCategories.length < MIN_CATEGORIES) {
+    return `Select at least ${MIN_CATEGORIES} categories (${selectedCategories.length}/${MIN_CATEGORIES})`;
+  }
+
+  let totalQuestions = 0;
+  let totalPoints = 0;
+  for (const category of selectedCategories) {
+    for (const [multiplier, count] of Object.entries(category.multipliers)) {
+      totalQuestions += count;
+      totalPoints += Number(multiplier) * count;
+    }
+  }
+
+  if (totalQuestions === 0) {
+    return "Add at least one question";
+  }
+
+  if (totalPoints % 2 !== 0) {
+    return `Total points: ${totalPoints}, needs to be even so a draw is possible`;
+  }
+
+  return null;
+};
+
 export const selectWinner = (state: { quiz: QuizState }) => {
   const players = state.quiz.players;
   if (players.player1.score > players.player2.score) {

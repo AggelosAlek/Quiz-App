@@ -51,4 +51,17 @@
   .accordion-body {
     background-color: $black3;
   }
+
+  .question-limit {
+    margin: 0 0 0.5rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: $white;
+    opacity: 0.7;
+
+    &.reached {
+      color: $orange;
+      opacity: 1;
+    }
+  }
 }
