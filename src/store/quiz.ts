@@ -4,23 +4,33 @@ import {
   createSlice,
   type PayloadAction,
 } from "@reduxjs/toolkit";
-import { loadGameProgress, loadSetupConfig } from "./sessionStorage";
+import {
+  loadGameProgress,
+  loadSeenQuestions,
+  loadSetupConfig,
+} from "./sessionStorage";
 import type {
   Category,
+  Competition,
   Player,
   Question,
   SelectedCategory,
+  SelectedCompetition,
 } from "../types/types";
 import { fetchCategories } from "../services/categoriesApi";
 import { fetchQuestionsForSetup } from "../services/questionsApi";
+import { fetchCompetitions } from "../services/competitionsApi";
 
 export interface QuizState {
   categories: Category[]; // Categories loaded from Firebase
   selectedCategories: SelectedCategory[];
+  competitions: Competition[];
+  selectedCompetition: SelectedCompetition;
   loading: boolean;
   error: string | null;
   questions: Question[]; // the questions for the current match
   answeredQuestionIds: string[];
+  seenQuestionIds: string[];
   questionsLoading: boolean;
   questionsError: string | null;
   currentPlayer: "player1" | "player2";
@@ -30,7 +40,8 @@ export interface QuizState {
   };
 }
 
-const persistedCategories = loadSetupConfig();
+const setupConfig = loadSetupConfig();
+const seenQuestions = loadSeenQuestions();
 const gameProgress = loadGameProgress();
 
 const defaultPlayers: QuizState["players"] = {
@@ -55,11 +66,17 @@ const defaultPlayers: QuizState["players"] = {
 const initialQuizState: QuizState = {
   categories: [],
   selectedCategories:
-    persistedCategories || gameProgress?.selectedCategories || [],
+    setupConfig?.selectedCategories || gameProgress?.selectedCategories || [],
+  competitions: [],
+  selectedCompetition:
+    setupConfig?.selectedCompetition ||
+    gameProgress?.selectedCompetition ||
+    null,
   loading: false,
   error: null,
   questions: gameProgress?.questions || [],
   answeredQuestionIds: gameProgress?.answeredQuestionIds || [],
+  seenQuestionIds: seenQuestions || [],
   questionsLoading: false,
   questionsError: null,
   currentPlayer: gameProgress?.currentPlayer || "player1",
@@ -74,11 +91,22 @@ export const loadCategories = createAsyncThunk(
   },
 );
 
+export const loadCompetitions = createAsyncThunk(
+  "quiz/loadCompetitions",
+  async () => {
+    const data = await fetchCompetitions();
+
+    return data;
+  },
+);
+
 export const loadQuestions = createAsyncThunk(
   "quiz/loadQuestions",
   (_: void, { getState }) => {
-    const { selectedCategories } = (getState() as { quiz: QuizState }).quiz;
-    return fetchQuestionsForSetup(selectedCategories);
+    const { selectedCategories, seenQuestionIds } = (
+      getState() as { quiz: QuizState }
+    ).quiz;
+    return fetchQuestionsForSetup(selectedCategories, seenQuestionIds);
   },
 );
 
@@ -117,6 +145,15 @@ const QuizSlice = createSlice({
           });
         }
       }
+    },
+
+    setCompetition: (
+      state,
+      action: PayloadAction<Competition["id"] | null>,
+    ) => {
+      const competition = action.payload;
+
+      state.selectedCompetition = competition;
     },
 
     updateCategoryMultipliers: (
@@ -195,6 +232,12 @@ const QuizSlice = createSlice({
       const { id } = action.payload;
 
       state.answeredQuestionIds.push(id);
+
+      state.seenQuestionIds = state.seenQuestionIds.filter(
+        (seen) => seen !== id,
+      );
+
+      state.seenQuestionIds.push(id);
     },
   },
   extraReducers: (builder) => {
@@ -210,6 +253,13 @@ const QuizSlice = createSlice({
       .addCase(loadCategories.rejected, (state, action) => {
         state.loading = false;
         state.error = action.error.message || "Failed to fetch categories";
+      })
+      // No loading or error state for competitions: `loading` and `error`
+      // belong to the categories, and sharing them would let whichever
+      // request finishes first decide them. If this fails, the list stays
+      // empty and the picker offers only "All competitions", a normal match.
+      .addCase(loadCompetitions.fulfilled, (state, action) => {
+        state.competitions = action.payload;
       })
       .addCase(loadQuestions.pending, (state) => {
         state.questionsLoading = true;
@@ -242,9 +292,7 @@ export const selectGameOver = (state: { quiz: QuizState }) =>
 export const MIN_CATEGORIES = 3;
 export const MAX_QUESTIONS_PER_CATEGORY = 3;
 
-// Why the match can't start yet, or null if it can. A question is worth its
-// multiplier, so the board's total points must be even for a draw to be
-// possible.
+// Why the match can't start yet, or null if it can.
 export const selectSetupError = (state: { quiz: QuizState }) => {
   const { selectedCategories } = state.quiz;
 
@@ -252,25 +300,30 @@ export const selectSetupError = (state: { quiz: QuizState }) => {
     return `Select at least ${MIN_CATEGORIES} categories (${selectedCategories.length}/${MIN_CATEGORIES})`;
   }
 
-  let totalQuestions = 0;
-  let totalPoints = 0;
-  for (const category of selectedCategories) {
-    for (const [multiplier, count] of Object.entries(category.multipliers)) {
-      totalQuestions += count;
-      totalPoints += Number(multiplier) * count;
-    }
-  }
-
+  const totalQuestions = selectedCategories.reduce(
+    (sum, category) =>
+      sum + Object.values(category.multipliers).reduce((a, b) => a + b, 0),
+    0,
+  );
   if (totalQuestions === 0) {
     return "Add at least one question";
   }
 
-  if (totalPoints % 2 !== 0) {
-    return `Total points: ${totalPoints}, needs to be even so a draw is possible`;
-  }
-
   return null;
 };
+
+// The most points the board can give out: each question is worth its
+// multiplier. Shown in the summary only; double points can add more.
+export const selectTotalPoints = (state: { quiz: QuizState }) =>
+  state.quiz.selectedCategories.reduce(
+    (sum, category) =>
+      sum +
+      Object.entries(category.multipliers).reduce(
+        (points, [multiplier, count]) => points + Number(multiplier) * count,
+        0,
+      ),
+    0,
+  );
 
 export const selectWinner = (state: { quiz: QuizState }) => {
   const players = state.quiz.players;

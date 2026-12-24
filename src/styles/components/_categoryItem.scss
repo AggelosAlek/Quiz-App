@@ -1,8 +1,17 @@
 .category-item {
   width: 100%;
   display: flex;
-  padding: 3rem 2rem;
+  align-items: center;
+  padding: 1.5rem 1rem;
   position: relative;
+
+  h3 {
+    font-size: clamp(1.25rem, 2.2vw, 1.875rem);
+  }
+
+  .h4 {
+    font-size: 1.5rem;
+  }
 
   &::before {
     content: "";
@@ -25,7 +34,7 @@
   .category-item-multiplier-container {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 1rem;
+    gap: 1.5rem;
     .category-item-multiplier {
       display: flex;
       align-items: center;
@@ -35,6 +44,7 @@
       border: 0;
       color: $white;
       background-color: $black2;
+      min-height: 3.5rem;
       border-radius: $border-radius;
       box-shadow: $shadow-card;
       cursor: pointer;
@@ -63,18 +73,14 @@
   }
 
   @media (max-width: 991px) {
-    padding: 2rem 0;
-
-    h3 {
-      font-size: 30px;
-    }
+    padding: 0.5rem 0;
   }
 
   // phones: the name goes above its questions
   @media (max-width: 575px) {
     flex-direction: column;
-    gap: 1rem;
-    padding: 1.5rem 0;
+    gap: 0.75rem;
+    padding: 1rem 0;
 
     .category-item-title,
     .category-item-multiplier-container {

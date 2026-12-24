@@ -7,6 +7,11 @@ const ALLOWED_MISTAKES = 1;
 const ALL_FOUND_POINTS = 3;
 const ONE_LEFT_POINTS = 1; // only when the player stops one name short
 
+// A letter from another alphabet (Greek, Cyrillic...): "a letter" (\p{L})
+// that isn't "a Latin letter". Accented letters like é are Latin, so they
+// pass, and normalize() then removes the accent.
+const NON_LATIN_LETTER = /(?!\p{Script=Latin})\p{L}/u;
+
 interface Top5AnswerProps {
   // in rank order. More than 5 when players are tied for the last place
   answers: Top5Entry[];
@@ -40,6 +45,13 @@ function Top5Answer({ answers, onFinish }: Top5AnswerProps) {
   const handleGuess = (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (finished || guess.trim() === "") return;
+
+    // Most likely the keyboard was left on another language. Not a mistake,
+    // and the guess stays in the box so the player can see what went wrong.
+    if (NON_LATIN_LETTER.test(guess)) {
+      setMessage("Use English letters");
+      return;
+    }
 
     const answer = answers.find((entry) => isMatch(guess, entry.name))?.name;
     setGuess("");
@@ -131,6 +143,30 @@ function Top5Answer({ answers, onFinish }: Top5AnswerProps) {
 
   return (
     <>
+      {/* <details> is a toggle the browser already knows: no state needed,
+          and it works with the keyboard and screen readers */}
+      {!finished && (
+        <details className="top5-rules">
+          <summary>How to play</summary>
+          <ul>
+            <li>
+              Type the full name in English, the way Google shows it. Accents
+              don't matter.
+            </li>
+            <li>
+              Any order. {ALLOWED_MISTAKES}{" "}
+              {ALLOWED_MISTAKES === 1 ? "mistake" : "mistakes"} allowed, the
+              next one ends it with 0 points.
+            </li>
+            <li>
+              All {TOP5_SIZE} = {ALL_FOUND_POINTS} points. Stop at{" "}
+              {TOP5_SIZE - 1} = {ONE_LEFT_POINTS}{" "}
+              {ONE_LEFT_POINTS === 1 ? "point" : "points"}.
+            </li>
+          </ul>
+        </details>
+      )}
+
       <ol className="top5-slots">{slots}</ol>
 
       {!finished && (

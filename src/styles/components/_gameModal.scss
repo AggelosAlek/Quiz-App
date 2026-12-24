@@ -22,6 +22,17 @@
     justify-content: space-between;
   }
 
+  // Only the image should show, not a browser-styled button around it.
+  // (Bootstrap's [hidden] rule is !important, so display here doesn't undo it)
+  .question-image-zoom {
+    display: block;
+    width: 100%;
+    padding: 0;
+    background: none;
+    border: 0;
+    cursor: zoom-in;
+  }
+
   .question-modal-image {
     max-width: 100%;
     max-height: 55vh; // big enough to read a player or manager bio
@@ -131,6 +142,22 @@
 
 // ---- Top 5 questions ----
 .question-modal {
+  .top5-rules {
+    font-size: 0.95rem;
+
+    summary {
+      width: fit-content;
+      color: $orange;
+      cursor: pointer;
+    }
+
+    ul {
+      margin: 0.5rem 0 0;
+      padding-left: 1.25rem;
+      opacity: 0.8;
+    }
+  }
+
   .top5-slots {
     display: flex;
     flex-direction: column;
@@ -225,5 +252,42 @@
       font-size: 1.1rem;
       overflow-wrap: anywhere;
     }
+  }
+}
+
+// ---- Zoomed question image ----
+// Outside .question-modal: react-bootstrap renders every modal straight
+// into <body>, so the lightbox isn't inside the question's markup.
+.image-lightbox {
+  background-color: rgba($black, 0.95);
+  border: 0;
+  border-radius: 0;
+
+  .image-lightbox-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 1; // above the image when it scrolls
+    display: flex;
+    padding: 0.5rem;
+    color: $white;
+    font-size: 2rem;
+    background-color: $black3;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .image-lightbox-body {
+    display: flex;
+    min-height: 100%;
+    padding: 1rem;
+    overflow-y: auto; // a tall bio scrolls instead of shrinking
+    cursor: zoom-out;
+  }
+
+  .image-lightbox-image {
+    max-width: 100%; // no max-height: full size, so the text is readable
+    margin: auto; // centers it when it's smaller than the screen
   }
 }

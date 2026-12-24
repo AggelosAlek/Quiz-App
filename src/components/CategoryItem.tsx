@@ -22,7 +22,7 @@ function CategoryItem({
     <button
       key={q.id}
       onClick={() => onClick(q)}
-      className={`category-item-multiplier ${activeQuestion?.id === q.id && "active"}`}
+      className={`category-item-multiplier ${activeQuestion?.id === q.id ? "active" : ""}`}
       disabled={answeredQuestion.includes(q.id)}
     >
       <span className="h4">{q.multiplier}x</span>

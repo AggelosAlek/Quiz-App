@@ -5,6 +5,7 @@ import uiReducer from "./ui";
 import {
   clearGameProgress,
   saveGameProgress,
+  saveSeenQuestions,
   saveSetupConfig,
 } from "./sessionStorage";
 
@@ -17,13 +18,15 @@ const store = configureStore({
 
 store.subscribe(() => {
   const QUIZ = store.getState().quiz;
-  saveSetupConfig(QUIZ.selectedCategories);
+  saveSetupConfig(QUIZ.selectedCategories, QUIZ.selectedCompetition);
+  saveSeenQuestions(QUIZ.seenQuestionIds);
 
   if (QUIZ.questions.length > 0) {
     const gameProgress = {
       questions: QUIZ.questions,
       answeredQuestionIds: QUIZ.answeredQuestionIds,
       selectedCategories: QUIZ.selectedCategories,
+      selectedCompetition: QUIZ.selectedCompetition,
       currentPlayer: QUIZ.currentPlayer,
       players: QUIZ.players,
     };

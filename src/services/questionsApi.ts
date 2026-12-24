@@ -35,11 +35,12 @@ export async function fetchQuestionsByCategory(
 // The questions for a whole match. All categories load at the same time.
 export async function fetchQuestionsForSetup(
   selectedCategories: SelectedCategory[],
+  seenQuestionIds: string[],
 ): Promise<Question[]> {
   const questionsPerCategory = await Promise.all(
     selectedCategories.map(async (category) => {
       const allQuestions = await fetchQuestionsByCategory(category.id);
-      return pickQuestions(category, allQuestions);
+      return pickQuestions(category, allQuestions, seenQuestionIds);
     }),
   );
 
@@ -47,16 +48,28 @@ export async function fetchQuestionsForSetup(
 }
 
 // Picks random questions, as many per multiplier as the players chose.
+// Questions not seen in earlier matches come first. Seen ones only fill the
+// gaps, starting with the one seen longest ago (seenQuestionIds is oldest first).
 // category.multipliers looks like { "1": 2, "2": 1, "3": 1 }
 function pickQuestions(
   category: SelectedCategory,
   allQuestions: Question[],
+  seenQuestionIds: string[],
 ): Question[] {
   return Object.entries(category.multipliers).flatMap(([multiplier, count]) => {
     const matchingQuestions = allQuestions.filter(
       (question) => question.multiplier === Number(multiplier),
     );
-    const pickedQuestions = shuffle(matchingQuestions).slice(0, count);
+    const shuffled = shuffle(matchingQuestions);
+    const unseen = shuffled.filter(
+      (question) => !seenQuestionIds.includes(question.id),
+    );
+    const seen = shuffled
+      .filter((question) => seenQuestionIds.includes(question.id))
+      .sort(
+        (a, b) => seenQuestionIds.indexOf(a.id) - seenQuestionIds.indexOf(b.id),
+      );
+    const pickedQuestions = [...unseen, ...seen].slice(0, count);
 
     if (pickedQuestions.length < count) {
       throw new Error(

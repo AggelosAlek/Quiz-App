@@ -1,7 +1,9 @@
 import { MdOutlineCategory } from "react-icons/md";
 import { PiListNumbersLight } from "react-icons/pi";
 import { TbMultiplier2X } from "react-icons/tb";
+import { IoTrophyOutline } from "react-icons/io5";
 
+import CompetitionPicker from "../components/CompetitionPicker";
 import ConfigureCard from "../components/ConfigureCard";
 import HelperCard from "../components/HelperCard";
 import PlayerNameInput from "../components/PlayerNameInput";
@@ -18,13 +20,14 @@ import {
   quizActions,
   selectGameInProgress,
   selectSetupError,
+  selectTotalPoints,
 } from "../store/quiz";
 import { loadQuestions } from "../store/quiz";
 
 import { CURTAIN_MS } from "../components/Curtain";
 import { useState } from "react";
 import ResumeGameModal from "../components/ResumeGameModal";
-import type { Player } from "../types/types";
+import type { Competition, Player } from "../types/types";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -45,6 +48,17 @@ function ConfigurePage() {
 
   const [doublePoints, setDoublePoints] = useState<boolean>(true);
 
+  const competitions: Competition[] = useAppSelector(
+    (state) => state.quiz.competitions,
+  );
+  const selectedCompetition = useAppSelector(
+    (state) => state.quiz.selectedCompetition,
+  );
+  // const [competitionId, setCompetitionId] = useState<string | null>(null);
+  const competitionName =
+    competitions.find((competition) => competition.id === selectedCompetition)
+      ?.name ?? "All competitions";
+
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const selectedCategories = useAppSelector(
@@ -57,6 +71,7 @@ function ConfigurePage() {
   );
 
   const setupError = useAppSelector(selectSetupError);
+  const totalPoints = useAppSelector(selectTotalPoints);
   const gameInProgress = useAppSelector(selectGameInProgress);
   const [showResume, setShowResume] = useState(gameInProgress);
 
@@ -177,6 +192,17 @@ function ConfigurePage() {
           </motion.div>
           <div className="configure-content col-12">
             <div className="configure-options col-9">
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.6 }}
+              >
+                <div className="configure-section-title">
+                  <IoTrophyOutline />
+                  <h5>COMPETITION</h5>
+                </div>
+                <CompetitionPicker competitions={competitions} />
+              </motion.div>
               <div className="configure-categories">
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -235,9 +261,19 @@ function ConfigurePage() {
                       <h4 className="underline">Match Summary</h4>
                     </div>
                     <div className="configure-summary-details underline">
+                      <p className="summary-competition">
+                        Competition
+                        <span className="summary-competition-tag">
+                          {competitionName}
+                        </span>
+                      </p>
                       <AnimatePresence mode="popLayout">
                         {summaryCategories}
                       </AnimatePresence>
+                      <p className="summary-total">
+                        Total points
+                        <span className="summary-total-tag">{totalPoints}</span>
+                      </p>
                       {/* Own AnimatePresence: popLayout would make the inputs jump */}
                       <AnimatePresence initial={false}>
                         {doublePoints && (

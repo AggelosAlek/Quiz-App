@@ -7,10 +7,46 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid == "8g0oPJ2Eh6b4y8UhKXHxc4ebRdU2";
     }
 
+    // A multiplier count is optional, but when it's there it must be 0 or more
+    function isCount(counts, tier) {
+      return !(tier in counts) || (counts[tier] is int && counts[tier] >= 0);
+    }
+
+    // The same fields as the Category type in src/types/types.ts
+    function isValidCategory(docId) {
+      let data = request.resource.data;
+      let fields = ['id', 'name', 'icon', 'multipliers'];
+      return data.keys().hasAll(fields) // nothing missing
+        && data.keys().hasOnly(fields)  // nothing extra, e.g. a typo
+        && data.id is int && data.id > 0
+        && docId == string(data.id)     // category 8 lives at Categories/8
+        && data.name is string && data.name.size() > 0
+        && data.icon is string && data.icon.size() > 0
+        && data.multipliers is map
+        && data.multipliers.size() > 0
+        && data.multipliers.keys().hasOnly(['1', '2', '3'])
+        && isCount(data.multipliers, '1')
+        && isCount(data.multipliers, '2')
+        && isCount(data.multipliers, '3');
+    }
+
     // Collection names are case-sensitive and must match src/services
-    match /Categories/{id} {
+    match /Categories/{categoryId} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update: if isAdmin() && isValidCategory(categoryId);
+      allow delete: if isAdmin();
+    }
+
+    // Same fields as the Competition type in src/types/types.ts
+    match /Competitions/{competitionId} {
+      allow read: if true;
+      allow create, update: if isAdmin()
+        && request.resource.data.keys().hasAll(['id', 'name'])
+        && request.resource.data.keys().hasOnly(['id', 'name'])
+        && request.resource.data.id == competitionId // id is the document id
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0;
+      allow delete: if isAdmin();
     }
 
     match /Questions/{id} {
@@ -19,7 +55,12 @@ service cloud.firestore {
         && request.resource.data.categoryId is int
         && request.resource.data.text is string
         && request.resource.data.answer is string
-        && request.resource.data.multiplier in [1, 2, 3];
+        && request.resource.data.multiplier in [1, 2, 3]
+        // optional: left out for a general question
+        && (!('competitionIds' in request.resource.data)
+          || (request.resource.data.competitionIds is list
+            && request.resource.data.competitionIds.size() > 0
+            && request.resource.data.competitionIds.size() <= 10));
       allow delete: if isAdmin();
     }
   }

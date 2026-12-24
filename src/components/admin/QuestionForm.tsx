@@ -13,7 +13,12 @@ import {
 } from "../../services/storageApi";
 import { normalize } from "../../utils/matchAnswer";
 import { TOP5_SIZE, top5Ranks } from "../../utils/top5";
-import type { Category, Question, Top5Entry } from "../../types/types";
+import type {
+  Category,
+  Competition,
+  Question,
+  Top5Entry,
+} from "../../types/types";
 
 // Categories that are useless without a picture, with the text they start with
 const IMAGE_CATEGORY_TEXTS: Record<number, string> = {
@@ -32,6 +37,7 @@ const MULTIPLIERS = [1, 2, 3] as const;
 
 interface QuestionFormProps {
   categories: Category[];
+  competitions: Competition[];
   categoryId: number; // the category picked in the sidebar
   question: Question | null; // null = adding a new one
   onSaved: () => void;
@@ -42,6 +48,7 @@ interface QuestionFormProps {
 // gives this component a key: another question means a fresh form.
 function QuestionForm({
   categories,
+  competitions,
   categoryId,
   question,
   onSaved,
@@ -62,6 +69,11 @@ function QuestionForm({
   const [top5, setTop5] = useState<{ name: string; value: string }[]>(
     question?.top5?.map(({ name, value }) => ({ name, value: value ?? "" })) ??
       emptyTop5(),
+  );
+
+  // a question can be about several competitions, or none (a general one)
+  const [competitionIds, setCompetitionIds] = useState<string[]>(
+    question?.competitionIds ?? [],
   );
 
   const [preview, setPreview] = useState<QuestionInput | null>(null);
@@ -120,6 +132,15 @@ function QuestionForm({
       }
       input.top5 = top5List;
     }
+
+    // Firestore rejects undefined and setDoc replaces the whole question,
+    // so leaving it out is also how all competitions get removed.
+    // Saved in the order of the competitions list, not the order clicked,
+    // so the same choice is always stored the same way.
+    const pickedIds = competitions
+      .map((competition) => competition.id)
+      .filter((id) => competitionIds.includes(id));
+    if (pickedIds.length > 0) input.competitionIds = pickedIds;
 
     if (!input.text || !input.answer) {
       setError("Fill in the question and the answer");
@@ -208,6 +229,14 @@ function QuestionForm({
     setTop5((prev) => prev.filter((_, i) => i !== index));
   };
 
+  const toggleCompetition = (id: string) => {
+    setCompetitionIds((prev) =>
+      prev.includes(id)
+        ? prev.filter((picked) => picked !== id)
+        : [...prev, id],
+    );
+  };
+
   const handlePreview = () => {
     setPreview(buildQuestion());
   };
@@ -248,6 +277,21 @@ function QuestionForm({
   };
 
   const shownImage = newImage?.url ?? imageUrl.trim();
+
+  const competitionButtons = competitions.map((competition) => {
+    const picked = competitionIds.includes(competition.id);
+    return (
+      <button
+        key={competition.id}
+        type="button"
+        className={`admin-multiplier ${picked ? "active" : ""}`}
+        aria-pressed={picked}
+        onClick={() => toggleCompetition(competition.id)}
+      >
+        {competition.name}
+      </button>
+    );
+  });
 
   const multiplierButtons = MULTIPLIERS.map((value) => {
     return (
@@ -407,6 +451,17 @@ function QuestionForm({
             />
           </Form.Group>
         )}
+
+        <div className="mb-3">
+          <p className="mb-2">Competitions (optional, pick any)</p>
+          {competitions.length > 0 ? (
+            <div className="admin-competitions">{competitionButtons}</div>
+          ) : (
+            <p className="text-secondary small mb-0">
+              No competitions yet. Add one from the sidebar.
+            </p>
+          )}
+        </div>
 
         {isMultiple && (
           <Form.Group className="mb-3" controlId="options">

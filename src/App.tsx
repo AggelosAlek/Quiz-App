@@ -6,7 +6,7 @@ import BattlePage from "./pages/BattlePage";
 import AdminPage from "./pages/AdminPage";
 import RequireAdmin from "./components/admin/RequireAdmin";
 import { useEffect } from "react";
-import { loadCategories } from "./store/quiz";
+import { loadCategories, loadCompetitions } from "./store/quiz";
 import { useAppDispatch } from "./hooks";
 
 const router = createBrowserRouter([
@@ -34,6 +34,7 @@ function App() {
   const dispatch = useAppDispatch();
   useEffect(() => {
     dispatch(loadCategories());
+    dispatch(loadCompetitions());
   }, [dispatch]);
 
   return (

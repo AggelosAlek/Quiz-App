@@ -1,0 +1,71 @@
+// Configure page: pick one competition for the match
+.competition-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 3rem;
+
+  .competition-option label {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.6rem 1.25rem;
+    color: $white;
+    font-size: 1.0625rem;
+    background-color: $black2;
+    border: 2px solid $black2;
+    border-radius: 50px;
+    box-shadow: $shadow-card;
+    cursor: pointer;
+    transition: 0.2s;
+
+    &:hover {
+      background-color: $black3;
+      border-color: $black3;
+    }
+  }
+
+  // the input is hidden, so its state is shown on the label next to it
+  .competition-option input:checked + label {
+    color: $green;
+    border-color: $green;
+  }
+
+  .competition-option input:focus-visible + label {
+    outline: 2px solid $green;
+    outline-offset: 2px;
+  }
+
+  // phones: one row you can scroll sideways, instead of a tall stack
+  @media (max-width: 575px) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.5rem; // room for the scrollbar
+    margin-bottom: 2rem;
+
+    .competition-option {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// Configure page, match summary (display only)
+.summary-competition,
+.summary-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0 1rem;
+  font-size: 0.875rem;
+
+  // a tag like the helper one, in green because it's about the questions
+  .summary-competition-tag,
+  .summary-total-tag {
+    padding: 0.25rem 0.75rem;
+    color: $green;
+    font-size: 0.9375rem;
+    text-align: right;
+    background-color: rgba($green, 0.12);
+    border-radius: 50px;
+  }
+}

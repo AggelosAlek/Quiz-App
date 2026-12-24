@@ -84,10 +84,10 @@ function BattlePage() {
     dispatch(quizActions.changeTurn()); // then switch turn
   };
 
-  const categories = selectedCategories.map((category: any, i) => {
+  const categories = selectedCategories.map((category: any) => {
     return (
       <CategoryItem
-        key={i}
+        key={category.id}
         onClick={setActiveQuestion}
         activeQuestion={activeQuestion}
         category={category}
@@ -128,7 +128,7 @@ function BattlePage() {
         onContinue={() => dispatch(quizActions.resetQuiz())}
       />
       <section className="container battle">
-        <div className="d-flex flex-column justify-content-center align-items-center gap-3 my-5">
+        <div className="battle-top">
           <h1 className="text-center">
             {players[currentPlayer].name} is playing
           </h1>
@@ -144,8 +144,8 @@ function BattlePage() {
             />
           )}
         </div>
-        {categories}
-        <div className="my-5 col-12 d-flex align-items-center justify-content-center">
+        <div className="battle-board">{categories}</div>
+        <div className="battle-actions">
           <button
             onClick={() => openQuestion()}
             className="h5"
