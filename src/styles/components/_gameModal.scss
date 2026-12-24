@@ -63,7 +63,7 @@
       font-size: 1.25rem;
       background-color: $black3;
       border: 2px solid $black3;
-      border-radius: $border-radius;
+      border-radius: $card-radius;
       transition: 0.2s;
 
       &:hover:not(:disabled) {
@@ -176,7 +176,7 @@
     font-size: 1.25rem;
     background-color: $black3;
     border: 2px solid $black3;
-    border-radius: $border-radius;
+    border-radius: $card-radius;
     transition: 0.2s;
 
     &.found {
@@ -218,7 +218,7 @@
       font-size: 1.1rem;
       background-color: $black2;
       border: 2px solid $black3;
-      border-radius: $border-radius;
+      border-radius: $card-radius;
 
       &:focus {
         border-color: $orange;

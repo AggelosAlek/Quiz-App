@@ -49,8 +49,8 @@ function ConfigureCard({ name, icon, id }: ConfigureCardProps) {
       }}
       whileTap={{ scale: 0.95 }}
       style={{
-        outlineColor: isActive ? "#10b981" : "transparent",
-        color: isActive ? "#10b981" : "#ffffff",
+        outlineColor: isActive ? "var(--bs-success)" : "transparent",
+        color: isActive ? "var(--bs-success)" : "#ffffff",
       }}
       className={`configure-categories-card ${isActive ? "active" : ""}`}
       onClick={handleSelect}

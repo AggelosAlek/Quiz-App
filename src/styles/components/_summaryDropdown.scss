@@ -10,17 +10,17 @@
 .custom-accordion {
   // Override Bootstrap's internal accordion CSS variables
   --bs-accordion-bg: #111317;
-  --bs-accordion-color: #10b981;
+  --bs-accordion-color: #{$green};
   --bs-accordion-border-color: #111317;
   --bs-accordion-btn-bg: #282a2b;
-  --bs-accordion-btn-color: #10b981;
-  --bs-accordion-btn-focus-border-color: #10b981;
+  --bs-accordion-btn-color: #{$green};
+  --bs-accordion-btn-focus-border-color: #{$green};
   --bs-accordion-btn-focus-box-shadow: none;
   --bs-accordion-active-bg: #282a2b;
-  --bs-accordion-active-color: #10b981;
+  --bs-accordion-active-color: #{$green};
 
-  --accordion-icon-color: #10b981;
-  --accordion-icon-active-color: #10b981;
+  --accordion-icon-color: #{$green};
+  --accordion-icon-active-color: #{$green};
 
   .accordion-button {
     background-color: $black3;

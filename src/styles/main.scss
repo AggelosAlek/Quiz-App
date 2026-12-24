@@ -1,6 +1,7 @@
+// Before Bootstrap, so it uses our colors instead of its own
+@import "abstract/variables";
 @import "bootstrap/scss/bootstrap";
 
-@import "abstract/variables";
 @import "abstract/mixins";
 
 @import "base/fonts";

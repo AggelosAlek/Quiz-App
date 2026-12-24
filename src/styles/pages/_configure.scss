@@ -100,7 +100,7 @@
     .configure-summary-card {
       padding: 2rem;
       background-color: $black2;
-      border-radius: $border-radius;
+      border-radius: $card-radius;
       box-shadow: $shadow-card;
 
       @media (max-width: 575px) {
