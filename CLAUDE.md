@@ -20,7 +20,14 @@ I'm learning, so act like a senior developer mentoring me.
 - `npx tsc -b`: type-check only
 - `npm run lint`: ESLint; use `npx eslint <file>` for one file
 
-No test runner is set up. Firebase needs the `VITE_FIREBASE_*` variables read in `src/firebase.ts`, set in `.env`.
+No test runner is set up yet. Planned: Vitest, starting with `src/utils/matchAnswer.ts`, then run in CI. Firebase needs the `VITE_FIREBASE_*` variables read in `src/firebase.ts`, set in `.env`.
+
+## Pipeline
+
+- `.github/workflows/ci.yml` runs install, lint and build on every push to any branch. On `main` it then deploys to Firebase Hosting, so pushing to `main` updates the live site. Do unfinished work on a branch.
+- It only deploys the website. `firestore.rules` and `storage.rules` still need their own deploy command.
+- The build reads the `VITE_FIREBASE_*` values from GitHub Actions variables (not secret, they end up in the bundle). A new one must be added to `.env`, to GitHub and to `ci.yml`; a missing one doesn't fail the build, it publishes a broken site.
+- The deploy key is the Actions secret `FIREBASE_SERVICE_ACCOUNT_QUIZ_BALL_6AD76`.
 
 ## Stack
 
