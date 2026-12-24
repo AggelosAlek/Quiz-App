@@ -39,6 +39,12 @@
     max-width: 100%;
     transition: 0.2s;
 
+    @media (max-width: 575px) {
+      width: 240px;
+      padding: 0.5rem 1.5rem;
+      font-size: 1.1rem;
+    }
+
     &:disabled {
       opacity: 0.35;
       cursor: not-allowed;

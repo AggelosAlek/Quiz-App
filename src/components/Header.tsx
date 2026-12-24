@@ -13,7 +13,7 @@ function Header() {
     <header>
       <div className="container header">
         <Link className="logo green" to={"/"}>
-          ELITE STAKES
+          TIKI TAKA
         </Link>
         {showScore && (
           <MotionConfig reducedMotion="user">

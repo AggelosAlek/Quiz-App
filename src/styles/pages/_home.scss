@@ -58,7 +58,7 @@
     }
 
     &.online {
-      --card-color: #97f3b5;
+      --card-color: #{$green};
     }
 
     p {

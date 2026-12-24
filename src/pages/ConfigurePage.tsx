@@ -187,7 +187,7 @@ function ConfigurePage() {
                 },
               }}
             >
-              Select categories and difficulty to begin your high-stakes quiz.
+              Select categories and difficulty to begin your Tiki Taka quiz.
             </motion.p>
           </motion.div>
           <div className="configure-content col-12">

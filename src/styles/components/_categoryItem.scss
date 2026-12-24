@@ -79,16 +79,21 @@
   // phones: the name goes above its questions
   @media (max-width: 575px) {
     flex-direction: column;
-    gap: 0.75rem;
-    padding: 1rem 0;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+
+    .h4 {
+      font-size: 1.25rem;
+    }
 
     .category-item-title,
     .category-item-multiplier-container {
       width: 100%;
+      gap: 0.75rem;
     }
 
     .category-item-multiplier-container .category-item-multiplier {
-      min-height: 56px; // easy to tap
+      min-height: 44px; // easy to tap
     }
   }
 }

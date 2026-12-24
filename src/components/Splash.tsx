@@ -55,9 +55,9 @@ function Splash({ onDone }: SplashProps) {
 
       <div className="splash-title">
         <motion.span className="green" variants={leftWord}>
-          ELITE
+          TIKI
         </motion.span>
-        <motion.span variants={rightWord}>STAKES</motion.span>
+        <motion.span variants={rightWord}>TAKA</motion.span>
       </div>
     </motion.div>
   );
