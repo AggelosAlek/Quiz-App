@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import type { MultiplierCounts } from "../types/types";
 import { MAX_QUESTIONS_PER_CATEGORY } from "../store/quiz";
 
 interface ConfigureCounterProps {
-  multiplier: MultiplierCounts;
-  setMultiplier: (prev: any) => void;
+  multiplier: [string, number]; // one Object.entries pair: [tier, question count]
+  setMultiplier: Dispatch<SetStateAction<MultiplierCounts>>;
   totalPoints: number;
 }
 
@@ -16,7 +16,7 @@ function ConfigureCounter({
   const [counter, setCounter] = useState<number>(multiplier[1]);
 
   useEffect(() => {
-    setMultiplier((prev: any) => {
+    setMultiplier((prev) => {
       const key = multiplier[0];
 
       return { ...prev, [key]: counter };

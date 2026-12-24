@@ -1,4 +1,5 @@
 import Accordion from "react-bootstrap/Accordion";
+import type { AccordionEventKey } from "react-bootstrap/AccordionContext";
 import ConfigureCounter from "./ConfigureCounter";
 import { useEffect, useState } from "react";
 import { MAX_QUESTIONS_PER_CATEGORY, quizActions } from "../store/quiz";
@@ -17,7 +18,7 @@ function SummaryDropdown({ category }: SummaryDropdownProps) {
   const [multipliers, setMultiplier] = useState(category.multipliers);
   // How many questions this category has; the counters cap it at 3
   const totalPoints = Object.values(multipliers).reduce((a, b) => a + b, 0);
-  const [activeKey, setActiveKey] = useState<any>(null);
+  const [activeKey, setActiveKey] = useState<AccordionEventKey>(null);
 
   // Save every change straight away, so the setup check sees it
   useEffect(() => {
@@ -27,7 +28,7 @@ function SummaryDropdown({ category }: SummaryDropdownProps) {
   }, [multipliers, category.id, dispatch]);
 
   const showMultipliers = Object.entries(category.multipliers).map(
-    (multiplier: any, index) => {
+    (multiplier, index) => {
       return (
         <ConfigureCounter
           key={index}

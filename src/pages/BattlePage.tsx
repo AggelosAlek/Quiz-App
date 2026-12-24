@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import CategoryItem from "../components/CategoryItem";
 import { useAppDispatch, useAppSelector } from "../hooks";
-import type { Question } from "../types/types";
+import type { Category, Question } from "../types/types";
 import QuestionModal from "../components/QuestionModal";
 import { uiActions } from "../store/ui";
 import { quizActions, selectGameOver, selectWinner } from "../store/quiz";
@@ -84,7 +84,7 @@ function BattlePage() {
     dispatch(quizActions.changeTurn()); // then switch turn
   };
 
-  const categories = selectedCategories.map((category: any) => {
+  const categories = selectedCategories.map((category: Category) => {
     return (
       <CategoryItem
         key={category.id}

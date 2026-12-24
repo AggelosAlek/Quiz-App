@@ -12,4 +12,5 @@ jobs:
           node-version: 24 # same major version as yours
           cache: npm # faster installs next time
       - run: npm ci # install dependencies
+      - run: npm run lint
       - run: npm run build # type-check and build

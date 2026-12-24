@@ -27,7 +27,7 @@ import { loadQuestions } from "../store/quiz";
 import { CURTAIN_MS } from "../components/Curtain";
 import { useState } from "react";
 import ResumeGameModal from "../components/ResumeGameModal";
-import type { Competition, Player } from "../types/types";
+import type { Category, Competition, Player } from "../types/types";
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -75,7 +75,7 @@ function ConfigurePage() {
   const gameInProgress = useAppSelector(selectGameInProgress);
   const [showResume, setShowResume] = useState(gameInProgress);
 
-  const showCategories = categories.map((category: any) => {
+  const showCategories = categories.map((category: Category) => {
     return (
       <ConfigureCard
         key={category.id}
@@ -86,7 +86,7 @@ function ConfigurePage() {
     );
   });
 
-  const summaryCategories = selectedCategories.map((category: any) => {
+  const summaryCategories = selectedCategories.map((category: Category) => {
     return <SummaryDropdown key={category.id} category={category} />;
   });
 
