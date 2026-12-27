@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TbRefresh } from "react-icons/tb";
 import Modal from "react-bootstrap/Modal";
 import type { Question } from "../types/types";
 import QuestionImage from "./QuestionImage";
@@ -11,6 +12,9 @@ interface QuestionModalProps {
   // the points earned, before double points. Each question type has its own rules.
   onResult: (points: number) => void;
   onClose?: () => void; // only for the admin preview, players can't close it
+  onReroll?: () => void; // left out = no reroll button
+  rerolling?: boolean; // the new question is loading
+  rerollError?: string | null;
 }
 
 function QuestionModal({
@@ -19,6 +23,9 @@ function QuestionModal({
   categoryName,
   onResult,
   onClose,
+  onReroll,
+  rerolling = false,
+  rerollError = null,
 }: QuestionModalProps) {
   const [showAnswer, setShowAnswer] = useState(false);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
@@ -32,6 +39,11 @@ function QuestionModal({
     setShowAnswer(false);
     setSelectedOption(null);
     onResult(correct ? question.multiplier : 0);
+  };
+
+  const handleReroll = () => {
+    setSelectedOption(null); // the new question has other options
+    onReroll?.();
   };
 
   // only multiple choice questions have options
@@ -53,7 +65,7 @@ function QuestionModal({
         type="button"
         className={`question-option ${optionClass}`}
         aria-pressed={isSelected}
-        disabled={showAnswer}
+        disabled={showAnswer || rerolling}
         onClick={() => setSelectedOption(option)}
       >
         {option}
@@ -65,8 +77,11 @@ function QuestionModal({
   if (!showAnswer) {
     buttons = (
       <button
-        // with options, the player has to pick one first
-        disabled={options !== undefined && selectedOption === null}
+        // with options, the player has to pick one first. Not while rerolling:
+        // the new question would arrive with its answer already showing
+        disabled={
+          rerolling || (options !== undefined && selectedOption === null)
+        }
         onClick={() => setShowAnswer(true)}
       >
         {options ? "Confirm" : "Show answer"}
@@ -104,7 +119,22 @@ function QuestionModal({
     >
       <div className="question-modal-top">
         <h5>{categoryName}</h5>
-        <h5 className="green">{question.multiplier}x</h5>
+        <div className="question-modal-corner">
+          {/* gone once the answer shows: too late to swap the question */}
+          {onReroll && !showAnswer && (
+            <button
+              type="button"
+              className={`question-modal-reroll ${rerolling ? "loading" : ""}`}
+              aria-label="Reroll question"
+              title="Reroll question"
+              disabled={rerolling}
+              onClick={handleReroll}
+            >
+              <TbRefresh aria-hidden="true" />
+            </button>
+          )}
+          <h5 className="green">{question.multiplier}x</h5>
+        </div>
       </div>
 
       {question.imageUrl && (
@@ -132,6 +162,12 @@ function QuestionModal({
 
           <div className="question-modal-buttons">{buttons}</div>
         </>
+      )}
+
+      {rerollError && (
+        <p role="alert" className="text-danger text-center mb-0">
+          {rerollError}
+        </p>
       )}
 
       {onClose && (

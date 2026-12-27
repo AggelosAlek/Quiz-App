@@ -88,6 +88,53 @@
     }
   }
 
+  .question-modal-corner {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  // icon only, next to the multiplier
+  .question-modal-reroll {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    // taller than the text next to it: without this the row would shrink,
+    // and the question jump up, when the button goes away
+    margin: -0.4rem 0;
+    padding: 0;
+    color: $orange;
+    font-size: 1.25rem;
+    background-color: transparent;
+    border: 1px solid $orange;
+    border-radius: 50%;
+    transition: 0.2s;
+
+    &:hover:not(:disabled) {
+      background-color: $black3;
+    }
+
+    &:focus-visible {
+      outline: 2px solid $white;
+      outline-offset: 2px;
+    }
+
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    &.loading svg {
+      animation: reroll-spin 0.8s linear infinite;
+
+      @media (prefers-reduced-motion: reduce) {
+        animation: none;
+      }
+    }
+  }
+
   .question-modal-close {
     color: $white;
     text-decoration: underline;
@@ -289,5 +336,11 @@
   .image-lightbox-image {
     max-width: 100%; // no max-height: full size, so the text is readable
     margin: auto; // centers it when it's smaller than the screen
+  }
+}
+
+@keyframes reroll-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

@@ -18,7 +18,10 @@ import type {
   SelectedCompetition,
 } from "../types/types";
 import { fetchCategories } from "../services/categoriesApi";
-import { fetchQuestionsForSetup } from "../services/questionsApi";
+import {
+  fetchQuestionsForSetup,
+  fetchReplacement,
+} from "../services/questionsApi";
 import { fetchCompetitions } from "../services/competitionsApi";
 
 export interface QuizState {
@@ -109,6 +112,22 @@ export const loadQuestions = createAsyncThunk(
     return fetchQuestionsForSetup(selectedCategories, seenQuestionIds);
   },
 );
+
+// Swaps a question on the board for another one like it
+export const rerollQuestion = createAsyncThunk(
+  "quiz/rerollQuestion",
+  (question: Question, { getState }) => {
+    const { questions, seenQuestionIds } = (getState() as { quiz: QuizState })
+      .quiz;
+    return fetchReplacement(question, questions, seenQuestionIds);
+  },
+);
+
+// Moves the question to the end of the list: the most recently seen
+function markSeen(state: QuizState, id: string) {
+  state.seenQuestionIds = state.seenQuestionIds.filter((seen) => seen !== id);
+  state.seenQuestionIds.push(id);
+}
 
 function resetGameState(state: QuizState) {
   state.currentPlayer = "player1";
@@ -232,12 +251,7 @@ const QuizSlice = createSlice({
       const { id } = action.payload;
 
       state.answeredQuestionIds.push(id);
-
-      state.seenQuestionIds = state.seenQuestionIds.filter(
-        (seen) => seen !== id,
-      );
-
-      state.seenQuestionIds.push(id);
+      markSeen(state, id);
     },
   },
   extraReducers: (builder) => {
@@ -269,6 +283,17 @@ const QuizSlice = createSlice({
         state.questionsLoading = false;
         state.questions = action.payload;
         resetGameState(state);
+      })
+      .addCase(rerollQuestion.fulfilled, (state, action) => {
+        const oldId = action.meta.arg.id;
+        const index = state.questions.findIndex((q) => q.id === oldId);
+        // answered, or the game was reset, while the new one was loading
+        if (index === -1 || state.answeredQuestionIds.includes(oldId)) return;
+
+        state.questions[index] = action.payload;
+        // the players read it, so it counts as seen. This is also what makes
+        // rerolling again go through every question before repeating one.
+        markSeen(state, oldId);
       })
       .addCase(loadQuestions.rejected, (state, action) => {
         state.questionsLoading = false;

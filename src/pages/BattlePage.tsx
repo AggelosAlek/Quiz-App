@@ -4,7 +4,12 @@ import { useAppDispatch, useAppSelector } from "../hooks";
 import type { Category, Question } from "../types/types";
 import QuestionModal from "../components/QuestionModal";
 import { uiActions } from "../store/ui";
-import { quizActions, selectGameOver, selectWinner } from "../store/quiz";
+import {
+  quizActions,
+  rerollQuestion,
+  selectGameOver,
+  selectWinner,
+} from "../store/quiz";
 import { Navigate } from "react-router-dom";
 import { TbMultiplier2X } from "react-icons/tb";
 import WinnerModal from "../components/WinnerModal";
@@ -15,6 +20,13 @@ function BattlePage() {
   const [show, setShow] = useState(false);
 
   const [doubleActive, setDoubleActive] = useState(false);
+
+  const [rerolling, setRerolling] = useState(false);
+  // with the question's id, so it never shows under another question
+  const [rerollError, setRerollError] = useState<{
+    questionId: string;
+    message: string;
+  } | null>(null);
 
   const players = useAppSelector((s) => s.quiz.players);
 
@@ -84,6 +96,28 @@ function BattlePage() {
     dispatch(quizActions.changeTurn()); // then switch turn
   };
 
+  const handleReroll = async () => {
+    if (!activeQuestion) return;
+    const oldQuestion = activeQuestion;
+
+    setRerollError(null);
+    setRerolling(true);
+    const result = await dispatch(rerollQuestion(oldQuestion));
+    setRerolling(false);
+
+    if (rerollQuestion.fulfilled.match(result)) {
+      // only if it's still open: a top 5 can be finished while this loads
+      setActiveQuestion((current) =>
+        current?.id === oldQuestion.id ? result.payload : current,
+      );
+    } else {
+      setRerollError({
+        questionId: oldQuestion.id,
+        message: result.error.message ?? "Couldn't load another question",
+      });
+    }
+  };
+
   const categories = selectedCategories.map((category: Category) => {
     return (
       <CategoryItem
@@ -119,6 +153,13 @@ function BattlePage() {
         question={activeQuestion}
         categoryName={activeCategory?.name}
         onResult={handleResult}
+        onReroll={handleReroll}
+        rerolling={rerolling}
+        rerollError={
+          rerollError?.questionId === activeQuestion?.id
+            ? rerollError?.message
+            : null
+        }
       />
       <WinnerModal
         show={gameOver}

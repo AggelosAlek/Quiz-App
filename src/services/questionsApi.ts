@@ -47,9 +47,30 @@ export async function fetchQuestionsForSetup(
   return questionsPerCategory.flat(); // one list instead of a list per category
 }
 
-// Picks random questions, as many per multiplier as the players chose.
-// Questions not seen in earlier matches come first. Seen ones only fill the
-// gaps, starting with the one seen longest ago (seenQuestionIds is oldest first).
+// Another question to replace one on the board: same category and multiplier,
+// so the board and the total points stay the same.
+export async function fetchReplacement(
+  question: Question,
+  matchQuestions: Question[], // never pick one that's already on the board
+  seenQuestionIds: string[],
+): Promise<Question> {
+  const matchIds = matchQuestions.map((matchQuestion) => matchQuestion.id);
+  const allQuestions = await fetchQuestionsByCategory(question.categoryId);
+  const candidates = allQuestions.filter(
+    (candidate) =>
+      candidate.multiplier === question.multiplier &&
+      !matchIds.includes(candidate.id),
+  );
+
+  if (candidates.length === 0) {
+    throw new Error(
+      `No other ${question.multiplier}x question in this category`,
+    );
+  }
+  return shuffleUnseenFirst(candidates, seenQuestionIds)[0];
+}
+
+// Picks random questions, as many per multiplier as the players chose
 // category.multipliers looks like { "1": 2, "2": 1, "3": 1 }
 function pickQuestions(
   category: SelectedCategory,
@@ -60,16 +81,10 @@ function pickQuestions(
     const matchingQuestions = allQuestions.filter(
       (question) => question.multiplier === Number(multiplier),
     );
-    const shuffled = shuffle(matchingQuestions);
-    const unseen = shuffled.filter(
-      (question) => !seenQuestionIds.includes(question.id),
-    );
-    const seen = shuffled
-      .filter((question) => seenQuestionIds.includes(question.id))
-      .sort(
-        (a, b) => seenQuestionIds.indexOf(a.id) - seenQuestionIds.indexOf(b.id),
-      );
-    const pickedQuestions = [...unseen, ...seen].slice(0, count);
+    const pickedQuestions = shuffleUnseenFirst(
+      matchingQuestions,
+      seenQuestionIds,
+    ).slice(0, count);
 
     if (pickedQuestions.length < count) {
       throw new Error(
@@ -95,6 +110,24 @@ export const deleteQuestion = (id: string) =>
   deleteDoc(doc(db, "Questions", id));
 
 // ---- Helpers ----
+
+// Random order, but questions not seen before come first. Seen ones follow,
+// starting with the one seen longest ago (seenQuestionIds is oldest first).
+function shuffleUnseenFirst(
+  questions: Question[],
+  seenQuestionIds: string[],
+): Question[] {
+  const shuffled = shuffle(questions);
+  const unseen = shuffled.filter(
+    (question) => !seenQuestionIds.includes(question.id),
+  );
+  const seen = shuffled
+    .filter((question) => seenQuestionIds.includes(question.id))
+    .sort(
+      (a, b) => seenQuestionIds.indexOf(a.id) - seenQuestionIds.indexOf(b.id),
+    );
+  return [...unseen, ...seen];
+}
 
 // Returns a shuffled copy (Fisher-Yates): goes from the last item to the first
 // and swaps each one with a random item at or before it

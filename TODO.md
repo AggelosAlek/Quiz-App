@@ -25,3 +25,5 @@ Publish:
 - [ ] Write a privacy policy and put it on a public page
 - [ ] Fill in the store listing: screenshots, description, data safety form, content rating
 - [ ] Run the closed test, then apply for public release
+
+new helper with reroll
