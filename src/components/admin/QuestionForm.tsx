@@ -268,6 +268,7 @@ function QuestionForm({
       setImageUrl("");
       setOptions("");
       setTop5(emptyTop5());
+      setCompetitionIds([]);
       onSaved();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Couldn't save question");

@@ -192,17 +192,18 @@ function ConfigurePage() {
           </motion.div>
           <div className="configure-content col-12">
             <div className="configure-options col-9">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6 }}
-              >
-                <div className="configure-section-title">
+              <div>
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6 }}
+                  className="configure-section-title"
+                >
                   <IoTrophyOutline />
                   <h5>COMPETITION</h5>
-                </div>
+                </motion.div>
                 <CompetitionPicker competitions={competitions} />
-              </motion.div>
+              </div>
               <div className="configure-categories">
                 <motion.div
                   initial={{ opacity: 0 }}

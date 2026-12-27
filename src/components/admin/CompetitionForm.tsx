@@ -3,43 +3,60 @@ import { Alert, Button, Form } from "react-bootstrap";
 import {
   competitionIdFromName,
   createCompetition,
+  renameCompetition,
 } from "../../services/competitionsApi";
 import type { Competition } from "../../types/types";
 
 interface CompetitionFormProps {
   competitions: Competition[]; // the existing ones, to catch duplicates early
+  competition: Competition | null; // null = adding a new one
   onSaved: () => void;
   onCancel: () => void;
 }
 
+// The name only takes its starting value from "competition", so the parent
+// gives this component a key, like QuestionForm.
 function CompetitionForm({
   competitions,
+  competition,
   onSaved,
   onCancel,
 }: CompetitionFormProps) {
-  const [name, setName] = useState("");
+  const [name, setName] = useState(competition?.name ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // worked out from the name, not stored in state, so the two can't disagree
-  const id = competitionIdFromName(name);
+  const nameId = competitionIdFromName(name);
+  // an existing competition keeps its id, whatever the new name is
+  const id = competition?.id ?? nameId;
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
 
-    if (!id) {
+    if (!nameId) {
       setError("The name needs at least one letter or number");
       return;
     }
-    if (competitions.some((competition) => competition.id === id)) {
-      setError(`"${name.trim()}" already exists`);
+    // Names are compared too, not only ids: after a rename the two can differ
+    const duplicate = competitions.find(
+      (other) =>
+        other.id !== competition?.id &&
+        (other.id === id || competitionIdFromName(other.name) === nameId),
+    );
+    if (duplicate) {
+      setError(`"${duplicate.name}" already exists (id: ${duplicate.id})`);
       return;
     }
 
     setSaving(true);
     try {
-      await createCompetition({ id, name: name.trim() });
+      if (competition) {
+        await renameCompetition(competition.id, name.trim());
+      } else {
+        await createCompetition({ id, name: name.trim() });
+      }
       onSaved();
     } catch (err) {
       setError(
@@ -52,7 +69,7 @@ function CompetitionForm({
 
   return (
     <div className="admin-card">
-      <h4>New competition</h4>
+      <h4>{competition ? "Edit competition" : "New competition"}</h4>
 
       <Form onSubmit={handleSubmit}>
         <Form.Group className="mb-3" controlId="competition-name">
@@ -74,7 +91,11 @@ function CompetitionForm({
 
         <div className="d-flex gap-2">
           <Button variant="success" type="submit" disabled={saving}>
-            {saving ? "Saving..." : "Save competition"}
+            {saving
+              ? "Saving..."
+              : competition
+                ? "Save changes"
+                : "Save competition"}
           </Button>
           <Button
             variant="outline-light"

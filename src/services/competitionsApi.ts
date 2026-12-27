@@ -1,5 +1,11 @@
 import { db } from "../firebase";
-import { collection, doc, getDocs, runTransaction } from "firebase/firestore";
+import {
+  collection,
+  doc,
+  getDocs,
+  runTransaction,
+  updateDoc,
+} from "firebase/firestore";
 import type { Competition } from "../types/types";
 
 export async function fetchCompetitions(): Promise<Competition[]> {
@@ -27,8 +33,7 @@ export function competitionIdFromName(name: string): string {
 
 // ---- Writing (admin only) ----
 
-// Questions store this id, so it must never change: renaming a competition
-// later should only change "name".
+// Questions store this id, so it must never change: see renameCompetition.
 export async function createCompetition(
   competition: Competition,
 ): Promise<void> {
@@ -42,4 +47,13 @@ export async function createCompetition(
     }
     transaction.set(reference, competition);
   });
+}
+
+// Only the name changes. The id stays as it was created, so every question
+// that uses this competition keeps working without being touched.
+export async function renameCompetition(
+  id: Competition["id"],
+  name: string,
+): Promise<void> {
+  await updateDoc(doc(db, "Competitions", id), { name });
 }
