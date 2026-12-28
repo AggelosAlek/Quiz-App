@@ -8,6 +8,14 @@
   box-shadow: $shadow-card;
 }
 
+// A phone on its side: wide, but very little height. The width queries
+// miss it, because it's as wide as a tablet.
+@mixin short-screen {
+  @media (max-height: 500px) and (orientation: landscape) {
+    @content;
+  }
+}
+
 // Filled, rounded button that turns into an outline on hover.
 // Width and position belong to the place that uses it.
 @mixin pill-button($color) {

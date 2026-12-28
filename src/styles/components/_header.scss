@@ -9,6 +9,10 @@ header {
     padding: 0.5rem 0;
   }
 
+  @include short-screen {
+    padding: 0.25rem 0;
+  }
+
   background-color: $black2;
   border-bottom: 1px solid $black3;
 
@@ -16,6 +20,30 @@ header {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     align-items: center;
+    gap: 0.75rem;
+
+    // Phones, during a match: the logo shrinks to "TT" and the score gets the
+    // space that's left, so the names fit
+    &.in-match {
+      @media (max-width: 575px) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+
+        // "TT" is narrow: same tap area trick as .header-icon below
+        .logo {
+          padding: 4px 12px;
+          margin: -4px -12px;
+        }
+
+        .logo-rest {
+          display: none;
+        }
+
+        .score {
+          justify-self: center;
+          max-width: 100%;
+        }
+      }
+    }
 
     .logo {
       font-size: 2em;
@@ -48,7 +76,7 @@ header {
         }
 
         @media (max-width: 575px) {
-          max-width: 3rem;
+          min-width: 0; // long names shrink, the points don't
         }
       }
 
@@ -80,6 +108,11 @@ header {
       }
 
       .header-icon {
+        // a 44px tap area around the icon; the margin cancels the padding,
+        // so nothing else moves
+        display: flex;
+        padding: 10px;
+        margin: -10px;
         font-size: 1.5em;
       }
     }

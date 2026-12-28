@@ -55,6 +55,8 @@
   border-radius: 50px;
   padding: 0.5rem 2rem;
   width: 50%;
+  min-width: fit-content; // never narrower than its text
+  white-space: nowrap;
   transition: 0.2s;
   color: $white;
   &:hover {

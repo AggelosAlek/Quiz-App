@@ -96,4 +96,12 @@
       min-height: 44px; // easy to tap
     }
   }
+
+  @include short-screen {
+    padding: 0.25rem 0;
+
+    .category-item-multiplier-container .category-item-multiplier {
+      min-height: 44px;
+    }
+  }
 }

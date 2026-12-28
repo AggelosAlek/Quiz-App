@@ -11,9 +11,11 @@ function Header() {
 
   return (
     <header>
-      <div className="container header">
-        <Link className="logo green" to={"/"}>
-          TIKI TAKA
+      <div className={`container header ${showScore ? "in-match" : ""}`}>
+        <Link className="logo green" aria-label="Tiki Taka" to={"/"}>
+          {/* phones hide the rest during a match, leaving "TT" */}
+          T<span className="logo-rest">IKI </span>T
+          <span className="logo-rest">AKA</span>
         </Link>
         {showScore && (
           <MotionConfig reducedMotion="user">

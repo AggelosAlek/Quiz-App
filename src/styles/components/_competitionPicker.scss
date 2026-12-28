@@ -1,5 +1,8 @@
 // Configure page: pick one competition for the match
 .competition-picker {
+  // The hidden radio inputs are position: absolute. Without this, the
+  // sideways scroll on phones can't contain them and the whole page widens.
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
